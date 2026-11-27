@@ -1,0 +1,60 @@
+{%- assign years = include.papers | group_by_exp: "paper", "paper.sortable_date | split: '-' | first" | sort: "name" | reverse -%}
+{%- if years.size > 0 -%}
+{%- assign first_total = 0 -%}
+{%- assign first_published = 0 -%}
+{%- assign co_published = 0 -%}
+<section class="pub-summary" aria-label="Publication statistics">
+  <div class="pub-summary__body">
+    <div>
+      <div class="pub-summary__subtitle">Papers by year</div>
+      <div class="pub-summary__chart">
+        <div class="pub-summary__years">
+      {% for year in years %}
+        {%- assign first = 0 -%}
+        {%- for paper in year.items -%}
+          {%- capture role -%}{%- include paper_role.html authors=paper.authors author_order=paper.author_order -%}{%- endcapture -%}
+          {%- assign role = role | strip -%}
+          {%- assign journal = paper.journal | default: '' | strip -%}
+          {%- assign volume = paper.volume | default: '' | strip -%}
+          {%- assign number = paper.article_number | default: '' | strip -%}
+          {%- unless role == 'co-author' -%}{%- assign first = first | plus: 1 -%}{%- endunless -%}
+          {%- comment -%}仅有期刊名的 accepted 条目仍计入 Preprint。{%- endcomment -%}
+          {%- if journal != empty and volume != empty and number != empty -%}
+            {%- if role == 'co-author' -%}{%- assign co_published = co_published | plus: 1 -%}
+            {%- else -%}{%- assign first_published = first_published | plus: 1 -%}{%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- assign first_total = first_total | plus: first -%}
+        {%- assign co = year.items.size | minus: first -%}
+        <div class="pub-summary__year" role="img" aria-label="{{ year.name }}: {{ first }} first-author, {{ co }} co-author, {{ year.items.size }} total">
+          <span aria-hidden="true">{{ year.name }}</span>
+          <span class="pub-summary__dots" aria-hidden="true">
+            {%- for paper in year.items -%}<i class="pub-dot{% if forloop.index > first %} pub-dot--open{% endif %}"></i>{%- endfor -%}
+            <b>{{ year.items.size }}</b>
+          </span>
+        </div>
+      {% endfor %}
+        </div>
+        <ul class="pub-summary__legend" aria-label="Dot legend">
+          <li class="pub-summary__role"><i class="pub-dot" aria-hidden="true"></i>First author</li>
+          <li class="pub-summary__role"><i class="pub-dot pub-dot--open" aria-hidden="true"></i>Co-author</li>
+        </ul>
+      </div>
+    </div>
+    {%- assign total = include.papers.size -%}
+    {%- assign co_total = total | minus: first_total -%}
+    {%- assign published = first_published | plus: co_published -%}
+    <div>
+      <table class="pub-summary__table">
+        <caption class="pub-summary__subtitle">Publication status</caption>
+        <thead><tr><th scope="col">Role</th><th scope="col">Published</th><th scope="col">Preprint</th><th scope="col">Total</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><span class="pub-summary__role"><i class="pub-dot" aria-hidden="true"></i>First author</span></th><td>{{ first_published }}</td><td>{{ first_total | minus: first_published }}</td><td>{{ first_total }}</td></tr>
+          <tr><th scope="row"><span class="pub-summary__role"><i class="pub-dot pub-dot--open" aria-hidden="true"></i>Co-author</span></th><td>{{ co_published }}</td><td>{{ co_total | minus: co_published }}</td><td>{{ co_total }}</td></tr>
+        </tbody>
+        <tfoot><tr><th scope="row">Total</th><td>{{ published }}</td><td>{{ total | minus: published }}</td><td>{{ total }}</td></tr></tfoot>
+      </table>
+    </div>
+  </div>
+</section>
+{%- endif -%}

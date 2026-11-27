@@ -1,12 +1,4 @@
 /* 发表列表沿用 Research 的浅底容器与蓝色，不影响统计图表或其他页面。 */
-@font-face {
-    font-family: 'ARIAL';
-    src: url('/assets/fonts/ARIAL.TTF') format('truetype');
-  }
-  @font-face {
-    font-family: 'ARIALBD';
-    src: url('/assets/fonts/ARIALBD.TTF') format('truetype');
-  }
   @font-face {
     font-family: 'Times New Roman Web';
     src: url('/assets/fonts/times.ttf') format('truetype');
@@ -35,37 +27,108 @@
     font-style: italic;
     font-display: swap;
   }
-  
-  
-  
-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 20px 0;
-    text-align: center;
+.publication-notes p {
+  margin: 0;
+  font-size: max(17px, 1.04em);
+  line-height: 1.45;
+  text-indent: 0;
+}
+.publication-notes p + p {
+  margin-top: .45rem;
+  font-family: 'Times New Roman Web', 'Times New Roman', Times, serif;
 }
 
-.publication-note {
-    font-family: 'Times New Roman Web', 'Times New Roman', Times, serif;
+/* 年度点阵在上，状态表在下；增加年份时不留空栏。 */
+.pub-summary {
+  container-type: inline-size;
+  margin: 1.2rem 0 1.4rem;
+  padding: clamp(.85rem, 2vw, 1.25rem);
+  border: 1px solid var(--publication-line);
+  border-radius: 16px;
+  background: rgba(128, 128, 128, .035);
+  color: #343b40;
+  font-variant-numeric: tabular-nums;
+}
+.pub-summary__role {
+  display: inline-grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: .35em;
+}
+.pub-summary__chart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(10.5em, 29%);
+  gap: .65rem 1.2rem;
+  align-items: start;
+  margin-top: .45rem;
+}
+.pub-summary .pub-summary__legend {
+  display: grid;
+  justify-items: start;
+  gap: .25em;
+  margin: 0;
+  padding: 0 0 0 .9rem;
+  border-left: 1px solid var(--publication-line);
+  list-style: none;
+  color: #455867;
+}
+.pub-summary .pub-summary__legend li { list-style: none; margin: 0; }
+.pub-summary__body > div + div { margin-top: .85rem; padding-top: .8rem; border-top: 1px solid var(--publication-line); }
+.pub-summary__subtitle {
+  text-align: left;
+  margin: 0;
+  padding: 0;
+  color: var(--publication-accent);
+  font: bold max(19px, 1.1rem)/1.35 Arial, sans-serif;
+}
+.pub-summary__year {
+  display: grid;
+  grid-template-columns: 4.5ch minmax(0, 1fr);
+  gap: .7rem;
+  align-items: center;
+  padding: .16rem 0;
+}
+.pub-summary__dots { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; }
+.pub-dot {
+  box-sizing: border-box;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--publication-accent);
+  border-radius: 50%;
+  background: var(--publication-accent);
+}
+.pub-dot--open { background: transparent; border-color: #718292; }
+.pub-summary__year b { margin-left: .2rem; color: #455867; font-weight: normal; }
+.pub-summary__body { font-size: max(18px, 1.06em); line-height: 1.45; }
+.pub-summary__table { width: 100%; margin: 0; font: inherit; }
+.pub-summary__table caption { padding-bottom: .35rem; }
+.pub-summary__table :is(th, td) { padding: .25rem .2rem; text-align: right; }
+/* 宽屏为 First / corresponding author 预留首列；窄屏长标签换行，不缩小数字。 */
+.pub-summary__table tr > :first-child { width: 44%; text-align: left; padding-left: 0; overflow-wrap: anywhere; }
+.pub-summary__table tr > :last-child { padding-right: 0; }
+.pub-summary__table thead th { color: #455867; font-weight: normal; }
+.pub-summary__table tbody th { font-weight: normal; }
+.pub-summary__table tfoot { border-top: 1px solid var(--publication-line); font-weight: bold; }
+.pub-summary__table tfoot td:last-child { color: var(--publication-accent); }
+@container (max-width: 28rem) {
+  .pub-summary__chart { grid-template-columns: minmax(0, 1fr); }
+  .pub-summary .pub-summary__legend { border: 0; padding: 0 0 0 4.5ch; margin-left: .7rem; }
+  .pub-summary__table tr > :first-child { width: auto; }
+}
+@media (max-width: 360px) {
+  /* 极窄屏优先保留文字大小；圆点图例已有，不在表格中重复。 */
+  .pub-summary { margin-inline: -.7rem; padding-inline: .7rem; }
+  .pub-summary__table :is(th, td) { padding-inline: .09rem; }
+  .pub-summary__table .pub-summary__role { display: inline; }
+  .pub-summary__table .pub-dot { display: none; }
+  .pub-summary__dots { column-gap: 4px; }
+  .pub-summary__dots .pub-dot { width: 11px; height: 11px; }
 }
 
-th, td {
-    border: 0px solid black;
-    padding: 8px;
-}
 
-th {
-    border-top: 1.5px solid black;
-    border-bottom: 1.5px solid black; 
-}
-
-tr:last-child td {
-    border-bottom: 1.5px solid black; 
-}
-
-
-.publications-page .publication-filter-hint { margin: 0 0 .5rem; color: #65717e; font-size: 14px; line-height: 1.5; text-indent: 0; }
-.publication-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 1rem; }
+.publications-page .publication-filter-hint { margin: 0 0 .5rem; color: #536372; font-size: 16px; line-height: 1.5; text-indent: 0; }
+.publication-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: .75rem; }
 .publication-filter {
   position: relative;
   display: inline-flex;
@@ -98,7 +161,7 @@ tr:last-child td {
   border-radius: 999px;
   background: transparent;
   color: #65717e;
-  font: 400 17px/1.5 Arial, sans-serif;
+  font: 400 18px/1.45 Arial, sans-serif;
   transition: color .15s, background .15s, border-color .15s;
 }
 .publication-filter > span::before {
