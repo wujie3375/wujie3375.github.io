@@ -17,7 +17,13 @@
       </div>
     <div class="profile-row profile-email">
       <span class="profile-icon-column" aria-hidden="true"><img class="profile-icon" src="{{ '/images/logo/icons8-email-100.png' | relative_url }}" alt=""></span>
-      <span>{{ site.owner.email }}</span>
+      <span class="profile-email-address">{{ site.owner.email }}</span>
+      <button type="button" class="profile-copy" aria-label="Copy email address" title="Copy email address" hidden>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <g><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1"/></g>
+          <path class="profile-copy-check" d="m4 12 5 5L20 6"/>
+        </svg>
+      </button>
     </div>
       <a class="profile-row profile-cv" href="{{ site.owner.cv }}">
         <span class="profile-icon-column" aria-hidden="true"><img class="profile-icon profile-icon--cv" src="{{ '/images/logo/icons8-cv.png' | relative_url }}" alt=""></span>

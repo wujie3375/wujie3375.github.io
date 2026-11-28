@@ -1,0 +1,105 @@
+<style>
+  .detector-film { display:block; width:100%; height:auto; }
+  .detector-film.detector-pocket { display:none; }
+  @media (max-width:600px) {
+    .detector-film.detector-desk { display:none; }
+    .detector-film.detector-pocket { display:block; }
+  }
+  .detector-film .det-label { fill:#425850; font:italic 16px Georgia,serif; }
+  /* One illustrative signal period for both arms and one wavelength passing the readout. */
+  @media (prefers-reduced-motion:no-preference) {
+    .detector-film .det-track { animation:det-advance 3.8s linear infinite; }
+    .detector-film .det-east { animation:det-east-motion 3.8s cubic-bezier(.37,0,.63,1) infinite; }
+    .detector-film .det-north { animation:det-north-motion 3.8s cubic-bezier(.37,0,.63,1) infinite; }
+    .detector-film .det-sample { animation:det-deflect 3.8s cubic-bezier(.37,0,.63,1) infinite; }
+  }
+  @keyframes det-advance { to { transform:translateX(-88px); } }
+  @keyframes det-east-motion { 50% { transform:translateX(-6px); } }
+  @keyframes det-north-motion { 50% { transform:translateY(-6px); } }
+  @keyframes det-deflect { 50% { transform:translateY(44px); } }
+</style>
+{%- assign det_formats = 'desk,pocket' | split: ',' -%}
+{%- for det_format in det_formats -%}
+  {%- if det_format == 'desk' -%}
+    {%- assign det_bounds = '0 0 720 258' -%}
+    {%- assign instrument = 'translate(14 -1)' -%}
+    {%- assign scope = 'translate(386 52)' -%}
+    {%- assign cable = 'M184 218H344Q355 218 355 207V156Q355 145 366 145H390' -%}
+  {%- else -%}
+    {%- assign det_bounds = '0 0 360 176' -%}
+    {%- assign instrument = 'translate(1 9) scale(.61)' -%}
+    {%- assign scope = 'translate(198 50) scale(.53)' -%}
+    {%- assign cable = 'M105 142.6H177Q183 142.6 183 136.6V105Q183 99.3 189 99.3H201' -%}
+  {%- endif -%}
+  <svg class="detector-film detector-{{ det_format }}" viewBox="{{ det_bounds }}" role="img" aria-label="A laser beam splits between the two perpendicular arms of an interferometer. As one optical path lengthens and the other shortens, a connected instrument traces the changing difference.">
+    <defs>
+      <linearGradient id="det-paper-{{ det_format }}" x2=".8" y2="1">
+        <stop stop-color="#f8f7f0"/><stop offset="1" stop-color="#eaece3"/>
+      </linearGradient>
+      <linearGradient id="det-metal-{{ det_format }}" x2="0" y2="1">
+        <stop stop-color="#f8f8eb"/><stop offset=".54" stop-color="#e0e6d9"/><stop offset="1" stop-color="#c6d2c9"/>
+      </linearGradient>
+      <linearGradient id="det-glass-{{ det_format }}" x2=".4" y2="1">
+        <stop stop-color="#d3e2d5"/><stop offset="1" stop-color="#edf1df"/>
+      </linearGradient>
+      <pattern id="det-grid-{{ det_format }}" width="22" height="15" patternUnits="userSpaceOnUse"><path d="M22 0H0V15" fill="none" stroke="#879f8c" stroke-opacity=".42" stroke-width=".8"/></pattern>
+      <clipPath id="det-screen-{{ det_format }}"><path d="M22 38H264V110H22Z"/></clipPath>
+      <!-- One cosine period, drawn crest-to-crest. The end of the trace sits on its reading dot. -->
+      <path id="det-cycle-{{ det_format }}" d="M0 0C7.33 0 14.67 10.48 22 22S36.67 44 44 44S58.67 33.52 66 22S80.67 0 88 0" fill="none"/>
+    </defs>
+    <rect width="100%" height="100%" rx="6" fill="url(#det-paper-{{ det_format }})"/>
+    <!-- Electrical cable: the readout is connected to the dark port, not an end mirror. -->
+    <path d="{{ cable }}" fill="none" stroke="#9eaa9e" stroke-width="2.4" stroke-linecap="round"/>
+    <g transform="{{ instrument }}" stroke-linejoin="round">
+      <!-- The two perpendicular vacuum arms and their flanges. -->
+      <path d="M159 166V40M159 166H295" fill="none" stroke="#abb8af" stroke-width="17"/>
+      <path d="M159 166V40M159 166H295" fill="none" stroke="#e1e6db" stroke-width="14"/>
+      <path d="M153 145V61M182 160H273" fill="none" stroke="#fdfdf2" stroke-width="2.3"/>
+      <g fill="#cbd5ca" stroke="#98a69d" stroke-width=".9">
+        <path d="M149 66h20v4h-20zM149 125h20v4h-20zM196 156h4v20h-4zM253 156h4v20h-4z"/>
+      </g>
+      <g fill="url(#det-metal-{{ det_format }})" stroke="#7c9288" stroke-width="1.35">
+        <rect x="140" y="18" width="38" height="36" rx="5"/>
+        <rect x="276" y="147" width="40" height="38" rx="5"/>
+        <rect x="138" y="145" width="42" height="42" rx="6"/>
+      </g>
+      <g fill="#a4b6a8" opacity=".7"><circle cx="145" cy="23" r="1.5"/><circle cx="173" cy="49" r="1.5"/><circle cx="310" cy="180" r="1.5"/><circle cx="281" cy="152" r="1.5"/></g>
+      <!-- The laser is continuously present in both arms. Only the opposing optical path changes are exaggerated. -->
+      <path d="M81 166H295M159 166V41M159 166V204" fill="none" stroke="#f6e8ae" stroke-width="6.5" opacity=".85"/>
+      <path d="M81 166H295M159 166V41M159 166V204" fill="none" stroke="#b7863a" stroke-width="1.8"/>
+      <g class="det-north"><path d="M159 47v-6" stroke="#b7863a" stroke-width="1.8"/><rect x="147" y="35" width="24" height="6" rx="1.6" fill="#426563"/><path d="M148 41h22" stroke="#e4f4e6" stroke-width="2"/></g>
+      <g class="det-east"><path d="M295 166h6" stroke="#b7863a" stroke-width="1.8"/><rect x="301" y="154" width="6" height="24" rx="1.6" fill="#426563"/><path d="M301 155v22" stroke="#e4f4e6" stroke-width="2"/></g>
+      <path d="m150 175 18-18" stroke="#426563" stroke-width="4" stroke-linecap="round"/>
+      <path d="m150 177 20-20" stroke="#e2f2de" stroke-width="1.4"/>
+      <!-- Laser head, apertured tip and a photodiode at the separate output port. -->
+      <path d="M28 153h46l6 5v17l-6 5H28l-4-4v-19z" fill="#405852" stroke="#334b46" stroke-width="1.7"/>
+      <path d="M29 151h44l3 3H27z" fill="#8a9c8f"/><path d="M80 161h6v11h-6z" fill="#b09463"/>
+      <g stroke="#9fb1a3" stroke-width="1.4"><path d="M34 158v16m5-16v16m5-16v16m5-16v16"/></g>
+      <circle cx="67" cy="166.5" r="2.5" fill="#ebc87c"/>
+      <rect x="145" y="204" width="28" height="17" rx="4" fill="#536c63"/><path d="M150 204h18" stroke="#cca85e" stroke-width="3"/><path d="M168 219h5" stroke="#536c63" stroke-width="3"/>
+      {% if det_format == 'desk' %}<g class="det-label"><text x="28" y="140">Laser</text><text x="194" y="37">End mirror</text></g>{% endif %}
+    </g>
+    <g transform="{{ scope }}">
+      <!-- A bench-top oscillograph; no instrument scale or numerical event data is implied. -->
+      <path d="M2 90h13v7H2z" fill="#73867b"/>
+      <path d="M10 12q0-8 9-8h254l13 9v129q0 8-9 8H22l-12-8z" fill="#b8c4b8" stroke="#899b8e" stroke-width="1.3"/>
+      <rect x="10" y="4" width="268" height="139" rx="8" fill="url(#det-metal-{{ det_format }})" stroke="#809689" stroke-width="1.4"/>
+      <rect x="20" y="27" width="246" height="86" rx="5" fill="#536d62"/>
+      <rect x="23" y="30" width="240" height="80" rx="3" fill="url(#det-glass-{{ det_format }})"/>
+      <rect x="23" y="30" width="240" height="80" rx="3" fill="url(#det-grid-{{ det_format }})"/>
+      <g clip-path="url(#det-screen-{{ det_format }})">
+        <path d="M24 74h238" fill="none" stroke="#95ab96" stroke-width="1" stroke-dasharray="2 5"/>
+        <path d="M264 39v68" stroke="#809a84" stroke-width="1"/>
+        <g transform="translate(0 52)" stroke="#25655f" stroke-width="2.7" stroke-linecap="round">
+          <g class="det-track"><use href="#det-cycle-{{ det_format }}"/><use href="#det-cycle-{{ det_format }}" x="88"/><use href="#det-cycle-{{ det_format }}" x="176"/><use href="#det-cycle-{{ det_format }}" x="264"/></g>
+        </g>
+      </g>
+      <g class="det-sample"><circle cx="263" cy="52" r="3.7" fill="#b98029" stroke="#fff6d9" stroke-width="1.4"/></g>
+      <path d="M26 17h32m2 0h14" stroke="#90a194" stroke-width="1.6"/>
+      <g fill="#62786b"><circle cx="31" cy="127" r="3.9"/><circle cx="46" cy="127" r="3.9"/><circle cx="250" cy="127" r="7.1"/></g>
+      <path d="m250 127 3-4" stroke="#e8efdf" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M192 125h24m-24 4h24" fill="none" stroke="#9baa9c" stroke-width="1.5"/>
+      {% if det_format == 'desk' %}<text class="det-label" x="60" y="132">Signal readout</text>{% endif %}
+    </g>
+  </svg>
+{%- endfor -%}

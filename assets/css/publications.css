@@ -234,16 +234,46 @@
 }
 .paper-card__my-name { text-decoration: underline; text-decoration-thickness: 2px; }
 .paper-card__authors-more {
+  display: inline-block;
   font-style: italic;
-  text-decoration-line: underline;
-  text-decoration-style: dashed;
-  text-decoration-thickness: 1px;
+}
+:is(.paper-card__authors-more, .paper-card__authors-less)::after {
+  content: "";
+  display: inline-block;
+  width: .5em;
+  height: .5em;
+  color: var(--publication-accent);
+  background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+              linear-gradient(currentColor, currentColor) center / var(--author-icon-stem, 0px) 100% no-repeat;
+}
+.paper-card__authors-more::after {
+  --author-icon-stem: 1.5px;
+  margin-left: .4em;
+  vertical-align: middle;
+}
+.paper-card__authors-more:is(:hover, :focus-visible) {
+  text-decoration: underline dashed var(--publication-accent) 1px;
   text-underline-offset: .12em;
 }
 .paper-card__authors-full { cursor: pointer; }
+.paper-card__authors-less {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.paper-card__authors-less:hover { background: #e5f0f8; }
 .paper-card__contribution { margin: 0 0 7px; color: #606873; font-size: 14px; line-height: 1.5; }
 .paper-card__footer { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px 14px; }
 .paper-card__links { flex: 1 1 290px; font-size: 17px; line-height: 1.65; }
+.paper-card__links a > em { border-bottom: 0; }
 .paper-card__identity {
   display: flex;
   align-items: center;
@@ -256,9 +286,9 @@
 .paper-card__number { font-size: 20px; line-height: 1.5; color: #606873; white-space: nowrap; }
 .publications-page .paper-card a,
 .publications-page .paper-card a:visited { color: var(--publication-accent); }
-.publications-page .paper-card a:hover { text-decoration: underline; }
+.publications-page .paper-card a:hover { text-decoration-line: underline; }
 .publications-page .paper-card a:focus-visible,
-.publications-page .paper-card__authors-full:focus-visible { outline: 2px solid var(--publication-accent); outline-offset: 3px; }
+.publications-page .paper-card__authors-less:focus-visible { outline: 2px solid var(--publication-accent); outline-offset: 3px; }
 @media (max-width: 600px) {
   .publications-page .publication-year,
   .publications-page .publication-thesis { padding: 1rem; border-radius: 16px; }

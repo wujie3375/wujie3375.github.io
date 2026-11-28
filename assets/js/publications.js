@@ -3,11 +3,11 @@ function toggleAuthors(uniqueId) {
   const full = document.getElementById('author-full-' + uniqueId);
   const more = document.getElementById('etal-link-' + uniqueId);
   if (!full || !more) return;
-  const expanding = full.style.display === 'none';
-  full.style.display = expanding ? 'inline' : 'none';
-  more.style.display = expanding ? 'none' : 'inline';
-  more.setAttribute('aria-expanded', expanding ? 'true' : 'false');
-  if (!expanding) more.focus();
+  const expanding = full.hidden;
+  full.hidden = !expanding;
+  more.hidden = expanding;
+  more.setAttribute('aria-expanded', String(expanding));
+  (expanding ? full.querySelector('button') : more).focus();
 }
 // 原生 radio 保证两项互斥；保留方框勾选外观与共享身份规则。
 function filterPublications() {

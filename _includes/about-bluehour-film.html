@@ -1,0 +1,163 @@
+<style>
+  .bh-film { display:block; width:100%; height:auto; --bh-cycle:24s; --bh-turn:-75deg; }
+  .bh-film.bh-small { display:none; }
+  @media (max-width:600px) {
+    .bh-film.bh-wide { display:none; }
+    .bh-film.bh-small { display:block; }
+  }
+  .about-film__art > .bh-library { position:absolute; width:0; height:0; overflow:hidden; pointer-events:none; }
+  /* Without animation these layers compose a single, fully exposed print. */
+  .bh-blue, .bh-night { opacity:1; }
+  .bh-afterglow { opacity:.10; } .bh-cloud { opacity:.04; } .bh-land-shade { opacity:.30; }
+  .bh-trails { fill:none; stroke-linecap:round; stroke-dasharray:1 2; stroke-dashoffset:0; }
+  .bh-sky, .bh-trail-window { transform-origin:0 0; }
+  .bh-sky { transform:rotate(calc(var(--bh-turn) * .79)); opacity:.65; }
+  .bh-lights { opacity:.96; } .bh-ripple { opacity:.7; }
+  @media (prefers-reduced-motion:no-preference) {
+    .bh-film :is(.bh-stars,.bh-trails,.bh-sky,.bh-trail-window,.bh-points,.bh-ripple) {
+      animation:var(--bh-action) var(--bh-cycle) linear infinite;
+    }
+    .bh-film :is(.bh-blue,.bh-night,.bh-afterglow,.bh-cloud,.bh-land-shade,.bh-lights) {
+      animation:var(--bh-action) var(--bh-cycle) ease-in-out infinite;
+    }
+    .bh-blue { --bh-action:bh-blue-hour; } .bh-night { --bh-action:bh-evening; }
+    .bh-land-shade { --bh-action:bh-landfall; } .bh-afterglow { --bh-action:bh-horizon; }
+    .bh-cloud { --bh-action:bh-cloud-pass; }
+    .bh-stars { --bh-action:bh-print; } .bh-sky { --bh-action:bh-sky-turn; }
+    .bh-trail-window { --bh-action:bh-trail-drift; }
+    .bh-points.bh-bright { --bh-action:bh-bright-points; } .bh-trails.bh-bright { --bh-action:bh-bright-exposure; }
+    .bh-points.bh-medium { --bh-action:bh-medium-points; } .bh-trails.bh-medium { --bh-action:bh-medium-exposure; }
+    .bh-points.bh-faint  { --bh-action:bh-faint-points;  } .bh-trails.bh-faint  { --bh-action:bh-faint-exposure; }
+    .bh-lights { --bh-action:bh-lamps; }
+    .bh-ripple { --bh-action:bh-water; }
+  }
+  /* Keep a full night from 6.75 to 18.96 s. On the return, the horizon
+     lightens first; the blue sky, land and shore lights follow separately. */
+  @keyframes bh-blue-hour { 0%,100% { opacity:0; } 20.25%,85% { opacity:1; } }
+  @keyframes bh-evening { 0%,3.75%,100% { opacity:0; } 28.125%,79% { opacity:1; } }
+  @keyframes bh-horizon { 0%,100% { opacity:.9; } 6% { opacity:.83; } 27.75%,79% { opacity:.10; } 93.25% { opacity:.80; } }
+  @keyframes bh-landfall { 0%,100% { opacity:.03; } 27%,82% { opacity:.30; } }
+  @keyframes bh-cloud-pass { 0%,100% { transform:translateX(-4px); opacity:.24; } 28.125%,80.5% { transform:translateX(9px); opacity:.04; } }
+  /* Expose each arc from its transparent tail toward its moving star.
+     At full length the whole arc follows the star at the same angular speed. */
+  @keyframes bh-sky-turn {
+    from { transform:rotate(0deg); } to { transform:rotate(var(--bh-turn)); }
+  }
+  @keyframes bh-trail-drift {
+    0%,79% { transform:rotate(0deg); } to { transform:rotate(calc(var(--bh-turn) * .21)); }
+  }
+  @keyframes bh-print { 0%,99.25%,100% { opacity:0; } 6%,79.75% { opacity:1; animation-timing-function:ease-in-out; } }
+  @keyframes bh-bright-points { 0% {opacity:.10} 8.25% {opacity:.85} 18%,100% {opacity:1} }
+  @keyframes bh-medium-points { 0%,6% {opacity:0} 12.75% {opacity:.16} 24%,100% {opacity:.92} }
+  @keyframes bh-faint-points  { 0%,15%,95.5%,100% {opacity:0} 24.75% {opacity:.15} 39.75%,79% {opacity:.79} }
+  @keyframes bh-bright-exposure {
+    0%,15% { stroke-dashoffset:1; opacity:0; } 20.25% {opacity:.18} 32.25% {opacity:.72} 45.75% {opacity:1}
+    79%,100% { stroke-dashoffset:0; opacity:1; }
+  }
+  @keyframes bh-medium-exposure {
+    0%,23% { stroke-dashoffset:1; opacity:0; } 29.25% {opacity:.16} 41.25% {opacity:.65}
+    79%,100% { stroke-dashoffset:0; opacity:.95; }
+  }
+  @keyframes bh-faint-exposure {
+    0%,31% { stroke-dashoffset:1; opacity:0; } 38.25% {opacity:.13} 51% {opacity:.56}
+    79% {stroke-dashoffset:0; opacity:.68} 95.5%,100% {opacity:0} 100% {stroke-dashoffset:0}
+  }
+  @keyframes bh-lamps { 0%,100% { opacity:.25; } 27%,84.25% { opacity:.96; } }
+  @keyframes bh-water { 0%,100% { opacity:.40; transform:translateX(-.8px); } 25%,72% {opacity:.9;transform:translateX(1px);} 50%,90% {opacity:.52;transform:translateX(-.8px);} }
+</style>
+{% include about-starfield.html %}
+{%- assign bh_formats = 'wide,small' | split: ',' -%}
+{%- assign bh_bands = 'bright,medium,faint' | split: ',' -%}
+{%- for size in bh_formats -%}
+  {%- if size == 'wide' -%}
+    {%- assign bounds = '0 0 720 386' -%}
+    {%- assign print_xform = 'translate(152 17) scale(1.25) rotate(-2 219 140)' -%}
+    {%- assign camera_xform = 'translate(15 207) scale(.73)' -%}
+  {%- else -%}
+    {%- assign bounds = '0 0 380 282' -%}
+    {%- assign print_xform = 'translate(47 41) scale(.737) rotate(-2 219 140)' -%}
+    {%- assign camera_xform = 'translate(5 179) scale(.46)' -%}
+  {%- endif -%}
+  <svg class="bh-film bh-{{ size }}" viewBox="{{ bounds }}" role="img" aria-label="A photographer’s notebook: dusk settles over a lake. Bright stars appear first, then fainter ones. Their trails grow counterclockwise around the north celestial pole, close to Polaris.">
+    <defs>
+      <linearGradient id="bh-paper-{{ size }}" x2=".76" y2="1"><stop stop-color="#faf7ed"/><stop offset="1" stop-color="#eae6d8"/></linearGradient>
+      <!-- Place the remaining sunset light just above the ridge, not under the lake. -->
+      <linearGradient id="bh-dusk-{{ size }}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="193"><stop stop-color="#415473"/><stop offset=".48" stop-color="#8695a9"/><stop offset=".77" stop-color="#c2acac"/><stop offset="1" stop-color="#e2b595"/></linearGradient>
+      <linearGradient id="bh-blue-{{ size }}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="193"><stop stop-color="#253852"/><stop offset=".48" stop-color="#4f6281"/><stop offset=".76" stop-color="#838497"/><stop offset="1" stop-color="#b79a95"/></linearGradient>
+      <linearGradient id="bh-deep-{{ size }}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="193"><stop stop-color="#101c32"/><stop offset=".45" stop-color="#20324c"/><stop offset=".74" stop-color="#384961"/><stop offset="1" stop-color="#586376"/></linearGradient>
+      <radialGradient id="bh-airglow-{{ size }}" cx="9%" cy="77%" r="66%"><stop stop-color="#efbe96" stop-opacity=".33"/><stop offset=".56" stop-color="#d2a6a3" stop-opacity=".11"/><stop offset="1" stop-color="#d2a6a3" stop-opacity="0"/></radialGradient>
+      <linearGradient id="bh-lake-{{ size }}" x2=".02" y2="1"><stop stop-color="#bcaba0"/><stop offset=".48" stop-color="#8a9e9c"/><stop offset="1" stop-color="#678783"/></linearGradient>
+      <linearGradient id="bh-deepwater-{{ size }}" x2=".03" y2="1"><stop stop-color="#859092"/><stop offset=".4" stop-color="#69818a"/><stop offset="1" stop-color="#344f58"/></linearGradient>
+      <clipPath id="bh-frame-{{ size }}"><rect width="414" height="246"/></clipPath>
+      <path id="bh-ridge-{{ size }}" d="M0 111 18 104 31 106 56 91 65 94 97 68 110 81 119 78 137 95 150 88 174 102 193 91 203 93 218 81 227 83 244 66 249 68 262 57 287 79 300 77 324 92 334 88 348 100 365 90 383 95 402 83 414 87V182H0Z"/>
+      <g id="bh-pine-{{ size }}" fill="#2e4649"><path d="m0-18-2 7 1-.3-3.5 6 2-.6-3 5.1 4.4-1V1h1.5v-2.8l4.7.8-3.6-5.1 1.9.5-3.5-6.2 1.4.5z"/></g>
+      <g id="bh-houses-{{ size }}"><path d="M0 0v-6l5-4 6 5v5zm17 0v-8l6-4 8 4v8zm19 0v-5l4-4 7 4v5zm19 0v-7l4-3 6 3v7z" fill="#404c50"/><path d="m-1-6 5.8-4.4 7 5.3m5-3 6.2-4.3 8.7 4.5m3.8 3 4.5-4.2 8.1 4m6.1-2 5-3.4 7.3 3.6" fill="none" stroke="#8e827c" stroke-width=".85"/></g>
+      <g id="bh-windows-{{ size }}" fill="#ffd395"><path d="M2-5h2v2H2zm4 0h1.8v2H6zm13-2h2v2.4h-2zm4 0h2v2.4h-2zm4 0h2v2.4h-2zm11 3h2v1.9h-2zm4-.2h2v2h-2zm15-1.3h2v2h-2zm4 .2h2v2h-2z"/></g>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#bh-paper-{{ size }})"/>
+    {% include about-field-notes.html layout=size %}
+    <g transform="{{ print_xform }}">
+      <rect x="4" y="5" width="438" height="278" fill="#716b5b" opacity=".15"/>
+      <rect width="438" height="278" fill="#fffdf2" stroke="#bcb7a6" stroke-width="1.1"/>
+      <g transform="translate(12 10)" clip-path="url(#bh-frame-{{ size }})">
+        <rect width="414" height="246" fill="url(#bh-dusk-{{ size }})"/>
+        <rect class="bh-blue" width="414" height="246" fill="url(#bh-blue-{{ size }})"/>
+        <rect class="bh-night" width="414" height="246" fill="url(#bh-deep-{{ size }})"/>
+        <rect class="bh-afterglow" width="414" height="246" fill="url(#bh-airglow-{{ size }})"/>
+        <g class="bh-cloud" fill="#f3d5c4">
+          <path d="M-25 64q40-5 66-4 20-5 57-5l29-3-37 7-20 .9q-39 5-95 5zm43 8q24-4 47-4l26-2-24 4-32 1zM288 55q24-4 43-3l21-3 29 .2-27 2-16 2-21-.1-13 2z"/>
+        </g>
+        <g class="bh-stars" transform="translate(227.1 101.14)">
+          <g class="bh-trail-window">
+            {%- for band in bh_bands %}<use href="#bh-tracks-{{ band }}" class="bh-trails bh-{{ band }}"/>{%- endfor %}
+          </g>
+          <g class="bh-sky">
+            {%- for band in bh_bands %}<use href="#bh-points-{{ band }}" class="bh-points bh-{{ band }}"/>{%- endfor %}
+          </g>
+        </g>
+        <g transform="translate(0 102) scale(1 .8)">
+        <!-- Broken snow on the high ridge; its profile does not move with the sky. -->
+        <use href="#bh-ridge-{{ size }}" fill="#727c86"/>
+        <path d="m71 90 26-22 13 13 9-3 9 9-12-6-7 4-12-12-6 11-2-4zm154-5 19-19 5 2 13-11 25 22-12-6-12-10-1 8-6-4-8 7-5-4-11 12z" fill="#d7c9b6"/>
+        <path d="m97 70 17 28 20 3-19-13-6-5-3-4zm167-10 7 22 20 10-7-10-10-7z" fill="#536778" opacity=".68"/>
+        <path d="M0 113q21-9 38 1l27 7 18-5 14 2 23-11 22 4 11-6 11 3 18-9 15 6 9-3 23 6 16-5 20 6 24-5 20-11 9 3 19-5 21 6 22-11 30 10v50H0z" fill="#4d626c"/>
+        <path d="M0 128q31-4 70 .5t78-.9q57-3 95 .5t76-.4q46-3 95-1v55H0z" fill="url(#bh-lake-{{ size }})"/>
+        <path class="bh-night" d="M0 128q31-4 70 .5t78-.9q57-3 95 .5t76-.4q46-3 95-1v55H0z" fill="url(#bh-deepwater-{{ size }})"/>
+        <path d="M0 113q18-10 33 2t37 14l31 4-13 3-32-.5-5 2-51 3zm414-15q-14 7-29 14t-39 10l-29 3 12 2 37-.2 17 2 31-.8z" fill="#354d52"/>
+        <g transform="translate(291 125)"><use href="#bh-houses-{{ size }}"/><use class="bh-lights" href="#bh-windows-{{ size }}"/></g>
+        <path d="m271 127 27-2 16 .6 27-1 31 .2-15 1.9-37-.1-19 1z" fill="#384f51"/>
+        <g class="bh-lights"><g class="bh-ripple" fill="none" stroke="#ecc396" stroke-linecap="round">
+          <path d="M292.5 129h4m13.3-.5h7m13 .4h3.4m14.3.2h4m-59 3.4h3m13.5-.7h6.5m13 1.3h3m14.8-.7h2.2m-40.2 3.5h3.3m16.4 1.2h2" stroke-width="1.24"/>
+          <path d="M292 137.7h2.8m12.3.8h7.9m-4.5 4.1h3m17-2.6h3.1m11.8-2.5h5.2" stroke-width=".88" opacity=".65"/>
+        </g></g>
+        <path d="M25 144q22-1.3 54-.8m23-7.7h32m14-3h14m9 18q24-.9 46 .4m8-11.1 21-.2m-187 23 39 1m28-7.7 17 .3m71 12.1 29 .5m102-17.9q20-.3 40 .6" fill="none" stroke="#c9cebb" stroke-width="1" opacity=".64" stroke-linecap="round"/>
+        <path d="M0 151q27-6 42-3l19 4 23 .5 17 4-6 1-34-.9-30 4-31 2zm0 29v-10l17-3 21 1 12-2 24 1 16 5 38 3 17 5zm414 0h-91l9-3q22-2 29-7l19-3 14-8 20-6z" fill="#2e484c"/>
+        <!-- A small timber landing gives the lake a near shore as well as a far one. -->
+        <g stroke-linejoin="round">
+          <path d="m47 174 48-17 9 1-46 18z" fill="#998a71" stroke="#3e4c4a" stroke-width="1.25"/>
+          <path d="m56 170 8 2.8m3-6.3 8.3 2.1m1.6-5.6 8.4 1.8m.9-5.2 8.7 1.5" stroke="#62615a" stroke-width="1"/>
+          <path d="M95 160v-8m7 6.8V154m-39 21v-3.6" stroke="#3c4e4b" stroke-width="1.6" stroke-linecap="round"/>
+        </g>
+        <g><use href="#bh-pine-{{ size }}" transform="translate(20 149) scale(.83)"/><use href="#bh-pine-{{ size }}" transform="translate(27 149) scale(.60)"/><use href="#bh-pine-{{ size }}" transform="translate(38 149) scale(.44)"/></g>
+        <use class="bh-land-shade" href="#bh-ridge-{{ size }}" fill="#142237"/>
+        </g>
+      </g>
+      <path d="m165-5 72-2 1 13-72 2z" fill="#d7c593" opacity=".7"/><path d="m170-2 61-1.5" stroke="#f2e6c5" stroke-width="1.3"/>
+      <!-- Pencil registration ticks in the margin of the finished print. -->
+      <path d="M14 266h20m3.5 0h6m351 0h18" fill="none" stroke="#bdb9a6" stroke-width=".88"/>
+    </g>
+    <g transform="{{ camera_xform }}" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="90" cy="209" rx="91" ry="3" fill="#677365" opacity=".15"/>
+      <g fill="none" stroke="#465d57">
+        <path d="M89 125v78" stroke-width="5"/><path d="m84 125-63 80m73-80 62 81" stroke-width="6.1"/>
+        <path d="m84 129-42 53m54-53 43 56" stroke="#a9b4a6" stroke-width="2.7"/>
+        <path d="m87 141-22 32 24 9 22-8-19-34" stroke="#819388" stroke-width="1.65"/>
+      </g>
+      <g fill="#344a46"><path d="m20 202 6 3-2 4h-9zm132 2 6-3 6 8h-10zM86 201h6v6h-6z"/></g>
+      <path d="M75 100h29v7H75z" fill="#6b7971" stroke="#394f48"/><path d="M84 106h12v15H84z" fill="#bac1b0" stroke="#586e62"/>
+      <path d="M81 118h18l5 5-4 6H78l-3-5z" fill="#596d61" stroke="#465749"/>
+      <path d="m98 113 26 9" fill="none" stroke="#4c5f55" stroke-width="3.1"/><path d="m120 121 10 3.6" stroke="#66766a" stroke-width="4.2"/>
+      {% include about-sony-camera.html view="front" uid=size %}
+    </g>
+  </svg>
+{%- endfor -%}

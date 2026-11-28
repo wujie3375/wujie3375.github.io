@@ -23,11 +23,12 @@
             {% for author in authors limit:omit_start %}
                 {% if forloop.index == include.author_order %}{{ my_author_highlight }}{% else %}{{ author | strip | escape }}{% endif %}{% unless forloop.last %}, {% endunless %}
             {% endfor %},
-            <a class="paper-card__authors-more" href="#author-full-{{ include.unique_id }}" onclick="toggleAuthors('{{ include.unique_id }}'); return false;" id="etal-link-{{ include.unique_id }}" aria-controls="author-full-{{ include.unique_id }}" aria-expanded="false">and {{ omitted_count }} more</a>
-            <span class="paper-card__authors-full" id="author-full-{{ include.unique_id }}" style="display: none;" role="button" tabindex="0" title="Collapse author list" aria-label="Collapse author list" onclick="toggleAuthors('{{ include.unique_id }}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleAuthors('{{ include.unique_id }}'); }">
+            <a class="paper-card__authors-more" href="#author-full-{{ include.unique_id }}" onclick="toggleAuthors('{{ include.unique_id }}'); return false;" id="etal-link-{{ include.unique_id }}" aria-controls="author-full-{{ include.unique_id }}" aria-expanded="false">and {{ omitted_count }} more author{% if omitted_count != 1 %}s{% endif %}</a>
+            <span class="paper-card__authors-full" id="author-full-{{ include.unique_id }}" hidden onclick="toggleAuthors('{{ include.unique_id }}')">
                 {% for author in authors offset:omit_start %}
                     {% if forloop.index == hidden_author_order %}{{ my_author_highlight }}{% else %}{{ author | strip | escape }}{% endif %}{% unless forloop.last %}, {% endunless %}
                 {% endfor %}
+                <button class="paper-card__authors-less" type="button" aria-label="Collapse author list" title="Collapse author list"></button>
             </span>
         {% else %}
             {% for author in authors %}

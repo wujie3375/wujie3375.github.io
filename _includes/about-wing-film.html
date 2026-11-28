@@ -1,0 +1,116 @@
+<style>
+  .wing-film { display:block; width:100%; height:auto; }
+  .wing-film.wing-pocket { display:none; }
+  @media (max-width:600px) {
+    .wing-film.wing-wide { display:none; }
+    .wing-film.wing-pocket { display:block; }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .wing-film .wing-vapour { animation:wing-air-drift 3s linear infinite; }
+    .wing-film .wing-impeller { transform-origin:0 0; animation:wing-fan-turn 3s linear infinite; }
+  }
+  @keyframes wing-air-drift { to { transform:translateX(108px); } }
+  @keyframes wing-fan-turn { to { transform:rotate(360deg); } }
+</style>
+{%- assign wing_formats = 'wide,pocket' | split: ',' -%}
+{%- for wf in wing_formats -%}
+  {%- if wf == 'wide' -%}
+    {%- assign wing_bounds = '0 0 720 258' -%}
+    {%- assign sheet = 'translate(24 24) rotate(-6 88 95)' -%}
+    {%- assign rig = 'translate(212 23) scale(1.075)' -%}
+  {%- else -%}
+    {%- assign wing_bounds = '0 0 420 194' -%}
+    {%- assign sheet = 'translate(11 17) scale(.68) rotate(-8 88 95)' -%}
+    {%- assign rig = 'translate(96 43) scale(.72)' -%}
+  {%- endif -%}
+  <svg class="wing-film wing-{{ wf }}" xmlns="http://www.w3.org/2000/svg" viewBox="{{ wing_bounds }}" role="img" aria-label="An airliner in a sketchbook, one wing picked out in copper. Beside it, a tabletop wind tunnel shows ribbons of air parting around the rounded nose of a wing and meeting again behind its thin trailing edge.">
+    <defs>
+      <linearGradient id="wg-paper-{{ wf }}" x1=".1" y1="0" x2=".6" y2="1"><stop stop-color="#f8f3e6"/><stop offset="1" stop-color="#eae7d9"/></linearGradient>
+      <linearGradient id="wg-pane-{{ wf }}" x2=".17" y2="1"><stop stop-color="#b4d0c6"/><stop offset=".25" stop-color="#cbe1d4"/><stop offset=".72" stop-color="#dce7d8"/><stop offset="1" stop-color="#adccbf"/></linearGradient>
+      <linearGradient id="wg-steel-{{ wf }}" x2=".13" y2="1"><stop stop-color="#cbd5c7"/><stop offset=".23" stop-color="#f1eee0"/><stop offset=".56" stop-color="#d6d9c8"/><stop offset="1" stop-color="#93a396"/></linearGradient>
+      <linearGradient id="wg-foil-{{ wf }}" x2=".45" y2="1"><stop stop-color="#477469"/><stop offset=".63" stop-color="#588278"/><stop offset="1" stop-color="#254f4d"/></linearGradient>
+      <pattern id="wg-mesh-{{ wf }}" width="4.2" height="5" patternUnits="userSpaceOnUse"><path d="M0 0 4.2 5M4.2 0 0 5" fill="none" stroke="#506d63" stroke-width=".72"/></pattern>
+      <clipPath id="wg-chamber-{{ wf }}"><path d="M11 46Q39 52 67 64H302Q327 59 367 43V155Q326 143 302 142H67Q37 149 11 157Z"/></clipPath>
+      <g id="wg-streams-{{ wf }}">
+        <path d="M-16 79C44 79 67 81 94 77S137 68 164 69C219 70 251 83 288 83S346 79 377 78"/>
+        <path d="M10 93C52 93 72 91 99 82S142 73 165 74C210 76 246 97 287 99S338 97 380 96"/>
+        <path d="M-28 101C47 101 72 102 93 98S123 81 150 80C199 78 242 104 285 107S334 108 379 107"/>
+        <path d="M-3 110C57 109 77 107 97 107S112 116 143 117C199 120 234 113 273 113S333 117 379 117"/>
+        <path d="M-40 122C54 122 69 119 97 119S130 126 156 126C198 127 234 122 272 123S336 129 378 129"/>
+      </g>
+      <!-- Moving crests of smoke density, clipped to the streamlines. The soft peaks
+           are staggered across the chamber instead of reading as rows of dashed lines. -->
+      <linearGradient id="wg-smoke-{{ wf }}" gradientUnits="userSpaceOnUse" x2="108" y2="0" spreadMethod="repeat" gradientTransform="skewX(47)">
+        <stop stop-color="#ffffef" stop-opacity="0"/><stop offset=".20" stop-color="#ffffef" stop-opacity=".22"/>
+        <stop offset=".50" stop-color="#ffffef" stop-opacity=".95"/><stop offset=".64" stop-color="#ffffef" stop-opacity="1"/>
+        <stop offset=".86" stop-color="#ffffef" stop-opacity=".16"/><stop offset="1" stop-color="#ffffef" stop-opacity="0"/>
+      </linearGradient>
+      <mask id="wg-smoke-mask-{{ wf }}" maskUnits="userSpaceOnUse" x="0" y="38" width="380" height="130">
+        <use href="#wg-streams-{{ wf }}" fill="none" stroke="white" stroke-width="2.7"/>
+      </mask>
+      <path id="wg-blade-{{ wf }}" d="M-4-5C-12-15-11-31 0-47C11-49 24-44 30-37C13-31 7-18 4-4Z"/>
+    </defs>
+    <path d="M0 0h720v258H0Z" fill="url(#wg-paper-{{ wf }})"/>
+    <!-- An annotated plan view connects a complete civilian aircraft to the wing in section. -->
+    <g transform="{{ sheet }}" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="167" height="181" rx="3" fill="#8b8878" opacity=".22"/>
+      <rect width="168" height="182" rx="3" fill="#ba7358"/>
+      <path d="M4 1h161v177H4Z" fill="#faf6e7" stroke="#b7ad94"/>
+      <path d="M14 3v172M5 163h158" fill="none" stroke="#d5cbb3" stroke-width=".8"/>
+      <g fill="#8a8170"><circle cx="8" cy="27" r="2.5"/><circle cx="8" cy="84" r="2.5"/><circle cx="8" cy="143" r="2.5"/></g>
+      <g transform="translate(88 84) rotate(23)" stroke="#4b625c">
+        <!-- Guide lines, swept main wings, pylons, engines, tailplane and passenger fuselage. -->
+        <path d="M0-77v155M-68 22H68" fill="none" stroke="#a69e86" stroke-width=".75" stroke-dasharray="6 4"/>
+        <path d="M-4-16-59 25-62 34-7 12 0 15 7 12 62 34 59 25 4-16Z" fill="#d6dfd3" stroke-width="1.5"/>
+        <path d="M4-16 59 25 62 34 7 12Z" fill="#d5a082" stroke-width="1.2"/>
+        <path d="m7-7 46 34m-60-34-46 34M18 15l1-8m15 14 1-4" fill="none" stroke-width=".72"/>
+        <path d="M-24-6v14m48-14v14" stroke-width="2"/>
+        <g fill="#e4e8dd" stroke-width="1.15"><rect x="-28" y="-10" width="8" height="18" rx="3.5"/><rect x="20" y="-10" width="8" height="18" rx="3.5"/></g>
+        <path d="M-3 43-24 56l-1 5 21-6H4l21 6-1-5L3 43Z" fill="#d4dfd4" stroke-width="1.25"/>
+        <path d="M0-67C-5-64-7-53-7-39l1 62c1 15 3 28 6 40 3-12 5-25 6-40l1-62c0-14-2-25-7-28Z" fill="#f9f8ed" stroke-width="1.55"/>
+        <path d="M-4.8-48q4.8-4.1 9.6 0l-.8 3q-3.9-2.6-8 0Z" fill="#536a64" stroke="none"/>
+        <path d="M-4-37v52m8-52v52" stroke="#87958a" stroke-width="1.15" stroke-dasharray="1.2 3.3"/>
+        <path d="M0 39v19" stroke-width="1.5"/>
+      </g>
+      {% if wf == 'wide' %}<text x="19" y="174" fill="#596658" font-family="Georgia,serif" font-style="italic" font-size="12">Wing study</text>{% endif %}
+    </g>
+    <g transform="{{ rig }}" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="221" cy="194" rx="210" ry="5" fill="#787d67" opacity=".15"/>
+      <!-- Cast feet and a bench rail. -->
+      <path d="m62 142 3 28h13l3-28m207-1 4 29h13l3-29m73-2 2 31h11l4-31" fill="#8f9e8f" stroke="#626e65" stroke-width="1.3"/>
+      <path d="M26 171h383l7 6-5 6H29l-7-5z" fill="#a7b6a5" stroke="#64786f" stroke-width="1.4"/>
+      <path d="M30 177h380" stroke="#dce2d0" stroke-width="1.3"/>
+      <path d="M43 184h21v5H43zm334 0h19v5h-19z" fill="#69796d"/>
+      <!-- Intake contraction, glazed test section, and diffuser leading to the extraction fan. -->
+      <path d="M8 38 21 32Q45 39 74 53h232q30-5 61-22l13 4v121l-14 7q-36-15-65-17H66q-30 5-57 17Z" fill="url(#wg-steel-{{ wf }})" stroke="#657a70" stroke-width="1.55"/>
+      <path d="M11 46Q39 52 67 64H302Q327 59 367 43V155Q326 143 302 142H67Q37 149 11 157Z" fill="url(#wg-pane-{{ wf }})" stroke="#6e9789" stroke-width="1.2"/>
+      <g clip-path="url(#wg-chamber-{{ wf }})">
+        <path d="M26 35h14L12 164H-2Zm200 11h10l-27 106h-10z" fill="#f8fff2" opacity=".23"/>
+        <path d="m170 109 7 2v37l-6 1z" fill="#a6b6a4" stroke="#80968a" stroke-width="1"/>
+        <use href="#wg-streams-{{ wf }}" fill="none" stroke="#689b91" stroke-width="1.15" opacity=".69"/>
+        <g mask="url(#wg-smoke-mask-{{ wf }})"><rect class="wing-vapour" x="-120" y="40" width="520" height="124" fill="url(#wg-smoke-{{ wf }})"/></g>
+        <path d="M104 105C104 96 124 84 151 82C191 79 225 100 266 110C216 107 181 114 144 113C121 112 105 111 104 105Z" fill="url(#wg-foil-{{ wf }})" stroke="#34534f" stroke-width="1.65"/>
+        <path d="M107 102C125 82 154 80 177 86C206 91 228 103 260 109" fill="none" stroke="#e1aa7f" stroke-width="2.35"/>
+        <circle cx="162" cy="99" r="4.4" fill="#87a396" stroke="#36544e" stroke-width="1.1"/>
+        <path d="m160.4 100.5 3.1-3.1" stroke="#4b665d" stroke-width="1"/>
+      </g>
+      <path d="M7 36 16 38v123l-9 2z" fill="url(#wg-mesh-{{ wf }})" stroke="#607a70" stroke-width="1.35"/>
+      <g fill="url(#wg-steel-{{ wf }})" stroke="#6d8479" stroke-width="1.15"><path d="M64 55h8v91l-8 1z"/><path d="m300 55 7-2v94l-7-1z"/></g>
+      <path d="M76 58h221M77 143h219" fill="none" stroke="#fbf9e9" stroke-width="1.35"/>
+      <path d="M308 53q33-7 53-20m-52 113q25 4 52 15" fill="none" stroke="#859a8b"/>
+      <path d="m362 36 23-5q20-3 26 26v80q-7 32-24 28l-25-4z" fill="url(#wg-steel-{{ wf }})" stroke="#687e72" stroke-width="1.55"/>
+      <g transform="translate(397 98) scale(.43 1)">
+        <ellipse rx="55" ry="66" fill="#8ea396" stroke="#566b60" stroke-width="2"/>
+        <ellipse rx="46" ry="57" fill="#465e55"/>
+        <g transform="scale(1 1.12)">
+          <g class="wing-impeller" fill="#b8cabc" stroke="#728b7e" stroke-width="1">
+            {%- for angle in (0..4) -%}<use href="#wg-blade-{{ wf }}" transform="rotate({{ angle | times:72 }})"/>{%- endfor -%}
+          </g>
+          <g fill="none" stroke="#96a99a" stroke-width="1.3"><circle r="38"/><circle r="27"/><path d="M-42 0h84M0-49v98"/></g>
+          <circle r="8.5" fill="#718879" stroke="#bdc9b6" stroke-width="2"/>
+        </g>
+      </g>
+      <g fill="#6a8072"><circle cx="68" cy="60" r="1.6"/><circle cx="68" cy="141" r="1.6"/><circle cx="303.5" cy="60" r="1.6"/><circle cx="303.5" cy="141" r="1.6"/></g>
+    </g>
+  </svg>
+{%- endfor -%}

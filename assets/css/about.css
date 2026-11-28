@@ -8,6 +8,83 @@
 }
 
 /* 仅调整 About 正文，不影响其他页面的宽度和布局。 */
+.about-films {
+  margin: 1.15rem 0 1.4rem;
+}
+.about-film { min-width: 0; margin: 0; scroll-margin-top: 1rem; }
+.about-film__art {
+  overflow: hidden;
+  border-radius: 10px;
+}
+.about-film__art > svg { display: block; width: 100%; }
+.about-films:not(.can-animate) .about-film__art * { animation: none !important; }
+.about-film:not(.is-playing) .about-film__art * { animation-play-state: paused !important; }
+@media (max-width: 600px) {
+  .about-film__art { margin-inline: -8px; border-radius: 7px; }
+}
+.phase-study {
+  margin: .65rem 0 .9rem;
+  background: radial-gradient(ellipse closest-side at 57% 54%, #f7f7f2, transparent);
+}
+.phase-study svg { display: block; width: 100%; height: auto; }
+.phase-study .phase-compact { display: none; }
+.phase-ink { color: #203b4b; }
+.phase-print { color: #6098ae; transform: translate(var(--dx), var(--dy)); }
+.phase-leaders { opacity: .66; }
+.phase-bracket { stroke-dasharray: 1; stroke-dashoffset: 0; }
+/* No JS or reduced motion: the typeset drawing is already the final frame. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-phase="waiting"] .phase-print { transform: translate(0, 0); }
+  [data-phase="waiting"] .phase-leaders { opacity: 0; }
+  [data-phase="waiting"] .phase-bracket { stroke-dashoffset: 1.01; opacity: 0; }
+  [data-phase="printing"] .phase-print { transition: transform 3.45s cubic-bezier(.42, 0, .28, 1) .32s; }
+  [data-phase="printing"] .phase-leaders { transition: opacity .45s ease 3.52s; }
+  [data-phase="printing"] .phase-bracket { transition: stroke-dashoffset .62s ease-in-out 3.7s, opacity .12s linear 3.7s; }
+}
+@media (max-width: 600px) {
+  .phase-study .phase-wide { display: none; }
+  .phase-study .phase-compact { display: block; }
+}
+.about-page .about-signal {
+  aspect-ratio: 720 / 228;
+  margin: 0 0 1rem;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0b1721;
+}
+.about-signal svg { display: block; width: 100%; height: 100%; }
+.arrival-fronts { animation: arrival-pass 8s linear infinite; }
+.arrival-pulse { transform-box: fill-box; transform-origin: center; animation: arrival-receive 8s ease-out infinite; }
+.arrival-sweep { animation: arrival-record 8s linear infinite; }
+.arrival-strain { stroke: #ffd49c; stroke-width: 2; animation: arrival-linger 8s linear infinite; }
+@keyframes arrival-pass {
+  0%, 12% { transform: translateX(-205px); opacity: 0; }
+  22% { opacity: .64; }
+  35% { transform: translateX(0); opacity: .74; }
+  57%, 100% { transform: translateX(195px); opacity: 0; }
+}
+@keyframes arrival-receive {
+  0%, 33% { opacity: 0; transform: scale(.65); }
+  36% { opacity: .95; }
+  53%, 100% { opacity: 0; transform: scale(2); }
+}
+@keyframes arrival-record {
+  0%, 35% { transform: scaleX(0); }
+  64%, 100% { transform: scaleX(1); }
+}
+@keyframes arrival-linger {
+  0%, 33%, 99%, 100% { opacity: 0; }
+  39%, 81% { opacity: 1; }
+}
+@media (max-width: 600px) {
+  .about-page .about-signal { aspect-ratio: 2.35; }
+  .arrival-earth { transform: translateX(70px); }
+  .arrival-trace { transform: translate(-66px, 8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-signal :is(.arrival-fronts, .arrival-pulse, .arrival-sweep, .arrival-strain) { animation: none; }
+  .arrival-fronts { opacity: .68; }
+}
 .about-page p {
   margin: 0 0 12px;
   line-height: 1.5;

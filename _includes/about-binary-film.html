@@ -1,0 +1,97 @@
+<svg class="about-source-film" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="ab-source-title ab-source-desc">
+  <title id="ab-source-title">At the source: two black holes in orbit</title>
+  <desc id="ab-source-desc">Two black holes, outlined by gold and pale blue arcs of light, circle a common centre. Successive wave crests spread away from the binary across an inclined slice of space. An illustration, not observational data.</desc>
+  <style>
+    .about-source-film { display: block; width: 100%; aspect-ratio: 720 / 260; }
+    .ab-orbit, .ab-unturn { --from: -70deg; --to: 290deg; transform-origin: 0 0; animation: ab-source-orbit 9s linear infinite; animation-delay: -2.4s; }
+    .ab-unturn { --from: 70deg; --to: -290deg; }
+    .ab-front { transform-origin: 0 0; animation: ab-source-wave 13.5s linear infinite; }
+    .ab-front:nth-child(1) { animation-delay: -1.1s; }
+    .ab-front:nth-child(2) { animation-delay: -5.6s; }
+    .ab-front:nth-child(3) { animation-delay: -10.1s; }
+    @keyframes ab-source-orbit { from { transform: rotate(var(--from)); } to { transform: rotate(var(--to)); } }
+    @keyframes ab-source-wave {
+      0%   { transform: scale(.39); opacity: 0; }
+      9%   { opacity: .80; }
+      55%  { opacity: .69; }
+      100% { transform: scale(4.85); opacity: 0; }
+    }
+    @media (max-width: 560px) { .about-source-film { aspect-ratio: 2.15; } }
+    @media (prefers-reduced-motion: reduce) {
+      .ab-orbit, .ab-unturn, .ab-front { animation-play-state: paused !important; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="ab-night" x2=".85" y2="1">
+      <stop stop-color="#091420"/><stop offset=".58" stop-color="#102333"/><stop offset="1" stop-color="#071420"/>
+    </linearGradient>
+    <radialGradient id="ab-space">
+      <stop stop-color="#427082" stop-opacity=".55"/><stop offset=".42" stop-color="#345668" stop-opacity=".31"/><stop offset="1" stop-color="#28404c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ab-crest" x1=".1" y1=".15" x2=".82" y2=".94">
+      <stop stop-color="#7aabb8"/><stop offset=".37" stop-color="#578197"/><stop offset=".68" stop-color="#7eaab5"/><stop offset="1" stop-color="#b6d3d2"/>
+    </linearGradient>
+    <radialGradient id="ab-aureole">
+      <stop offset=".52" stop-color="#e3e8de" stop-opacity="0"/><stop offset=".62" stop-color="#e3e8de" stop-opacity=".24"/>
+      <stop offset=".70" stop-color="#e3e8de" stop-opacity=".095"/><stop offset="1" stop-color="#e3e8de" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ab-grazing-light">
+      <stop offset=".49" stop-color="#ffcc8e" stop-opacity="0"/><stop offset=".65" stop-color="#efb678" stop-opacity=".20"/><stop offset="1" stop-color="#eab77f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ab-gold" x1=".16" y1=".12" x2=".78" y2=".95">
+      <stop stop-color="#fff1cf"/><stop offset=".22" stop-color="#efc491"/><stop offset=".55" stop-color="#a07550"/><stop offset=".84" stop-color="#596676"/><stop offset="1" stop-color="#d4b491"/>
+    </linearGradient>
+    <linearGradient id="ab-silver" x1=".16" y1=".12" x2=".8" y2=".92">
+      <stop stop-color="#e9f8fa"/><stop offset=".28" stop-color="#a1cdd9"/><stop offset=".69" stop-color="#4a697d"/><stop offset="1" stop-color="#8dabb3"/>
+    </linearGradient>
+    <g id="ab-wave-section" fill="none">
+      <circle r="100" stroke="#8eb9c8" stroke-opacity=".07" stroke-width="6" vector-effect="non-scaling-stroke"/>
+      <circle r="100" stroke="url(#ab-crest)" stroke-width=".96" vector-effect="non-scaling-stroke"/>
+      <path d="M-89 45.6A100 100 0 0 0 43 90.3" stroke="#e1eeeb" stroke-opacity=".70" stroke-width="1.12" vector-effect="non-scaling-stroke"/>
+    </g>
+    <!-- Two silhouettes share this hand-drawn grazing light, not a painted surface. -->
+    <g id="ab-shadow">
+      <circle r="49" fill="url(#ab-aureole)"/>
+      <circle r="31.8" fill="#07101a" stroke="currentColor" stroke-opacity=".37" stroke-width=".65"/>
+      <circle r="29.7" fill="#030a12" stroke="var(--ab-rim)" stroke-width="1.2" stroke-opacity=".50"/>
+      <path d="M-29.9 1.2C-29.3-16.1-17.5-28.1-.6-29.7C8.6-30.1 16.8-26.6 23.2-20.6C16.9-28.7 8.3-32.5-1.5-32.2C-17.4-31.4-28.8-19.3-29.9 1.2Z" fill="currentColor" opacity=".92"/>
+      <path d="M-24.2 17.9C-17.2 27.9-5.3 31.6 5.2 29.3" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round" opacity=".58"/>
+      <path d="M-32.5-7.4C-29.2-22.7-16.7-33.1-3.8-33.4" fill="none" stroke="currentColor" stroke-width=".65" stroke-linecap="round" opacity=".6"/>
+    </g>
+    <!-- An almost edge-on luminous disk around the primary: the far side
+         bends into an arch; the near side is seen as a thin, unclosed line. -->
+    <g id="ab-lens" transform="rotate(-3.5)">
+      <path d="M-61 4.8C-44.8 4.1-37.2 1.4-34.3-8.1C-30.4-24.8-18.3-37.7-.7-37.1C17.2-36.6 28.4-24 32.6-8.5C35.3 1.4 45.2 4.1 57.5 4.9C37.1 5.4 30.6 1.4 28.7-7.6C25.6-22.8 14.6-32.3-.8-32.7C-16.5-32.8-25.4-23-27.8-8.1C-29.1 3.1-36.4 6.3-61 4.8Z" fill="url(#ab-gold)"/>
+      <path d="M-58.5 4.9C-37.2 4.4-34.3.8-31.4-8.8C-27.7-23.3-18.6-33.8-6.5-35.1" fill="none" stroke="#fce3b6" stroke-width=".9" opacity=".85"/>
+      <path d="M-60 5C-39.3 4.1-25.6 4.6-4.5 5.2C16.2 5.6 39.2 5.3 59.4 4.7C28.1 7.8-24.4 7.6-60 5Z" fill="#edc694" opacity=".91"/>
+      <path d="M-37.6 5.9C-21.1 7.1-9.4 7.2 5.5 6.8" fill="none" stroke="#fff2d5" stroke-width=".7"/>
+    </g>
+  </defs>
+  <path fill="url(#ab-night)" d="M0 0h720v260H0z"/>
+  <ellipse cx="367" cy="128" rx="330" ry="130" transform="rotate(-8 367 128)" fill="url(#ab-space)"/>
+  <!-- Fixed stars are kept away from the two silhouettes. -->
+  <g fill="none" stroke-linecap="round">
+    <path stroke="#b2ceda" stroke-width="1.35" opacity=".52" d="M13 42h.1m24 48h.1M74 20h.1m16 53h.1M115 36h.1m25 17h.1M176 18h.1m30 54h.1M234 31h.1m39 19h.1M295 13h.1m39 19h.1M375 12h.1m26 14h.1M432 60h.1m29-44h.1M496 34h.1m46-19h.1M575 45h.1m21 39h.1M634 18h.1m32 15h.1M698 69h.1M38 162h.1m39 70h.1M103 146h.1m11 37h.1M160 214h.1m43 29h.1M213 188h.1m32 28h.1M272 239h.1m35-32h.1M345 229h.1m53 17h.1M437 204h.1m31 28h.1M509 227h.1m32-44h.1M582 239h.1m42-30h.1M605 140h.1m33 19h.1M675 236h.1m28-60h.1"/>
+    <path stroke="#e2e8e3" stroke-width="1.6" opacity=".76" d="M69 58h.15M162 79h.1M251 18h.15M510 57h.1M618 53h.15M661 106h.1M49 207h.15M199 225h.1M394 211h.15M567 164h.1"/>
+    <path stroke="#ebc69e" stroke-width="1.4" opacity=".63" d="M127 100h.15M312 37h.1M483 14h.15M684 192h.1M130 231h.15"/>
+  </g>
+  <g transform="translate(360 131) rotate(-8) scale(1 .48)">
+    <g>
+      <g class="ab-front"><use href="#ab-wave-section"/></g>
+      <g class="ab-front"><use href="#ab-wave-section"/></g>
+      <g class="ab-front"><use href="#ab-wave-section"/></g>
+    </g>
+    <!-- A few quiet orbit segments move with the bodies, distinct from the expanding fronts. -->
+    <g class="ab-orbit">
+      <path d="M-86 0A86 86 0 0 1-64-57M-55-66A86 86 0 0 1-44-74M116 0A116 116 0 0 1 93 69M83 81A116 116 0 0 1 74 90" fill="none" stroke="#c0cdd1" stroke-width="1" opacity=".23" stroke-linecap="round"/>
+      <g transform="translate(-86)">
+        <g class="ab-unturn"><g transform="scale(1 2.083333) rotate(8)" color="#edc18c" style="--ab-rim:url(#ab-gold)">
+          <ellipse cy="-4" rx="53" ry="49" fill="url(#ab-grazing-light)"/><use href="#ab-shadow"/><use href="#ab-lens"/>
+        </g></g>
+      </g>
+      <g transform="translate(116)">
+        <g class="ab-unturn"><g transform="scale(1 2.083333) rotate(8) scale(.76)" color="#bbdfe7" style="--ab-rim:url(#ab-silver)"><use href="#ab-shadow"/></g></g>
+      </g>
+    </g>
+  </g>
+</svg>

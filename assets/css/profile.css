@@ -54,6 +54,25 @@
 }
 .author-profile a.profile-row:hover { color: #286b93; background: #f0f5f8; text-decoration: none; }
 .author-profile a.profile-row:focus-visible { outline: 2px solid #286b93; outline-offset: 2px; }
+.profile-copy {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin: -2px 0 -2px -4px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #286b93;
+  cursor: pointer;
+}
+.profile-copy svg { vertical-align: middle; }
+.profile-copy:hover { background: #edf3f7; }
+.profile-copy:focus-visible { outline: 2px solid currentColor; }
+.profile-copy:not(.copied) .profile-copy-check, .profile-copy.copied g { display: none; }
+@media (hover: hover) {
+  .profile-email:not(:hover):not(:focus-within) .profile-copy:not(.copied) { opacity: 0; }
+}
 .author-profile .profile-icon-column {
   display: inline-flex;
   flex: 0 0 var(--profile-icon-width);
