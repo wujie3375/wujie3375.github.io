@@ -271,6 +271,12 @@
   color: #48535f;
 }
 
+@media (max-width: 350px) {
+  .about-easter-egg mjx-container[display="true"] {
+    font-size: .9em !important;
+  }
+}
+
 @media (max-width: 700px) {
   .about-page .experience-timeline {
     --timeline-rail-x: -9px;

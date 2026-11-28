@@ -180,7 +180,7 @@ If you’d like to talk about gravitational waves, physics, collaboration, or ju
 
 
 <div class="about-easter-egg" id="physics-formulas" markdown="0">
-  \[\sum_{n=1}^{\infty}\frac{1}{n}=\infty\]
+  \[\sum_{n=1}^{\infty}\frac{1}{n}=1+\frac{1}{2}+\frac{1}{3}+\frac{1}{4}+\frac{1}{5}+\cdots=\infty\]
   <p>Smaller terms. Bigger sums.</p>
 </div>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
