@@ -1,5 +1,5 @@
 <style>
-  .bh-film { display:block; width:100%; height:auto; --bh-cycle:24s; --bh-turn:-75deg; }
+  .bh-film { display:block; width:100%; height:auto; --bh-cycle:32s; --bh-turn:-100deg; }
   .bh-film.bh-small { display:none; }
   @media (max-width:600px) {
     .bh-film.bh-wide { display:none; }
@@ -11,7 +11,8 @@
   .bh-afterglow { opacity:.10; } .bh-cloud { opacity:.04; } .bh-land-shade { opacity:.30; }
   .bh-trails { fill:none; stroke-linecap:round; stroke-dasharray:1 2; stroke-dashoffset:0; }
   .bh-sky, .bh-trail-window { transform-origin:0 0; }
-  .bh-sky { transform:rotate(calc(var(--bh-turn) * .79)); opacity:.65; }
+  .bh-sky { transform:rotate(calc(var(--bh-turn) * .5925)); opacity:.65; }
+  .bh-points { opacity:0; } /* The developed trail already has a rounded tip. */
   .bh-lights { opacity:.96; } .bh-ripple { opacity:.7; }
   @media (prefers-reduced-motion:no-preference) {
     .bh-film :is(.bh-stars,.bh-trails,.bh-sky,.bh-trail-window,.bh-points,.bh-ripple) {
@@ -31,60 +32,63 @@
     .bh-lights { --bh-action:bh-lamps; }
     .bh-ripple { --bh-action:bh-water; }
   }
-  /* Keep a full night from 6.75 to 18.96 s. On the return, the horizon
+  /* Keep a full night from 6.75 to 26.96 s (fully developed trails from 18.96 s). On the return, the horizon
      lightens first; the blue sky, land and shore lights follow separately. */
-  @keyframes bh-blue-hour { 0%,100% { opacity:0; } 20.25%,85% { opacity:1; } }
-  @keyframes bh-evening { 0%,3.75%,100% { opacity:0; } 28.125%,79% { opacity:1; } }
-  @keyframes bh-horizon { 0%,100% { opacity:.9; } 6% { opacity:.83; } 27.75%,79% { opacity:.10; } 93.25% { opacity:.80; } }
-  @keyframes bh-landfall { 0%,100% { opacity:.03; } 27%,82% { opacity:.30; } }
-  @keyframes bh-cloud-pass { 0%,100% { transform:translateX(-4px); opacity:.24; } 28.125%,80.5% { transform:translateX(9px); opacity:.04; } }
+  @keyframes bh-blue-hour { 0%,100% { opacity:0; } 15.1875%,88.75% { opacity:1; } }
+  @keyframes bh-evening { 0%,2.8125%,100% { opacity:0; } 21.09375%,84.25% { opacity:1; } }
+  @keyframes bh-horizon { 0%,100% { opacity:.9; } 4.5% { opacity:.83; } 20.8125%,84.25% { opacity:.10; } 94.9375% { opacity:.80; } }
+  @keyframes bh-landfall { 0%,100% { opacity:.03; } 20.25%,86.5% { opacity:.30; } }
+  @keyframes bh-cloud-pass { 0%,100% { transform:translateX(-4px); opacity:.24; } 21.09375%,85.375% { transform:translateX(9px); opacity:.04; } }
   /* Expose each arc from its transparent tail toward its moving star.
      At full length the whole arc follows the star at the same angular speed. */
   @keyframes bh-sky-turn {
     from { transform:rotate(0deg); } to { transform:rotate(var(--bh-turn)); }
   }
   @keyframes bh-trail-drift {
-    0%,79% { transform:rotate(0deg); } to { transform:rotate(calc(var(--bh-turn) * .21)); }
+    0%,59.25% { transform:rotate(0deg); } to { transform:rotate(calc(var(--bh-turn) * .4075)); }
   }
-  @keyframes bh-print { 0%,99.25%,100% { opacity:0; } 6%,79.75% { opacity:1; animation-timing-function:ease-in-out; } }
-  @keyframes bh-bright-points { 0% {opacity:.10} 8.25% {opacity:.85} 18%,100% {opacity:1} }
-  @keyframes bh-medium-points { 0%,6% {opacity:0} 12.75% {opacity:.16} 24%,100% {opacity:.92} }
-  @keyframes bh-faint-points  { 0%,15%,95.5%,100% {opacity:0} 24.75% {opacity:.15} 39.75%,79% {opacity:.79} }
+  @keyframes bh-print { 0%,99.4375%,100% { opacity:0; } 4.5%,84.8125% { opacity:1; animation-timing-function:ease-in-out; } }
+  @keyframes bh-bright-points { 0% {opacity:.10} 6.1875% {opacity:.85} 13.5% {opacity:1} 32%,100% {opacity:0} }
+  @keyframes bh-medium-points { 0%,4.5% {opacity:0} 9.5625% {opacity:.16} 18% {opacity:.92} 40%,100% {opacity:0} }
+  @keyframes bh-faint-points  { 0%,11.25%,48%,100% {opacity:0} 18.5625% {opacity:.15} 29.8125% {opacity:.79} }
   @keyframes bh-bright-exposure {
-    0%,15% { stroke-dashoffset:1; opacity:0; } 20.25% {opacity:.18} 32.25% {opacity:.72} 45.75% {opacity:1}
-    79%,100% { stroke-dashoffset:0; opacity:1; }
+    0%,11.25% { stroke-dashoffset:1; opacity:0; } 15.1875% {opacity:.18} 24.1875% {opacity:.72} 34.3125% {opacity:1}
+    59.25%,100% { stroke-dashoffset:0; opacity:1; }
   }
   @keyframes bh-medium-exposure {
-    0%,23% { stroke-dashoffset:1; opacity:0; } 29.25% {opacity:.16} 41.25% {opacity:.65}
-    79%,100% { stroke-dashoffset:0; opacity:.95; }
+    0%,17.25% { stroke-dashoffset:1; opacity:0; } 21.9375% {opacity:.16} 30.9375% {opacity:.65}
+    59.25%,100% { stroke-dashoffset:0; opacity:.95; }
   }
   @keyframes bh-faint-exposure {
-    0%,31% { stroke-dashoffset:1; opacity:0; } 38.25% {opacity:.13} 51% {opacity:.56}
-    79% {stroke-dashoffset:0; opacity:.68} 95.5%,100% {opacity:0} 100% {stroke-dashoffset:0}
+    0%,23.25% { stroke-dashoffset:1; opacity:0; } 28.6875% {opacity:.13} 38.25% {opacity:.56}
+    59.25%,84.25% {stroke-dashoffset:0; opacity:.68} 96.625%,100% {opacity:0} 100% {stroke-dashoffset:0}
   }
-  @keyframes bh-lamps { 0%,100% { opacity:.25; } 27%,84.25% { opacity:.96; } }
+  @keyframes bh-lamps { 0%,100% { opacity:.25; } 20.25%,88.1875% { opacity:.96; } }
   @keyframes bh-water { 0%,100% { opacity:.40; transform:translateX(-.8px); } 25%,72% {opacity:.9;transform:translateX(1px);} 50%,90% {opacity:.52;transform:translateX(-.8px);} }
 </style>
 {% include about-starfield.html %}
+{%- assign print_caption = 'Hold still. Earth will do the rest.' -%}
 {%- assign bh_formats = 'wide,small' | split: ',' -%}
 {%- assign bh_bands = 'bright,medium,faint' | split: ',' -%}
 {%- for size in bh_formats -%}
   {%- if size == 'wide' -%}
-    {%- assign bounds = '0 0 720 386' -%}
-    {%- assign print_xform = 'translate(152 17) scale(1.25) rotate(-2 219 140)' -%}
-    {%- assign camera_xform = 'translate(15 207) scale(.73)' -%}
+    {%- assign bounds = '0 0 720 446' -%}
+    {%- assign print_xform = 'translate(124 25) scale(1.32) rotate(-2 219 140)' -%}
+    {%- assign note_xform = 'translate(16 41) rotate(2.5 57 48)' -%}
+    {%- assign camera_xform = 'translate(11 262) scale(.64)' -%}
   {%- else -%}
-    {%- assign bounds = '0 0 380 282' -%}
-    {%- assign print_xform = 'translate(47 41) scale(.737) rotate(-2 219 140)' -%}
-    {%- assign camera_xform = 'translate(5 179) scale(.46)' -%}
+    {%- assign bounds = '0 0 380 328' -%}
+    {%- assign print_xform = 'translate(19 46) scale(.80) rotate(-2 219 140)' -%}
+    {%- assign note_xform = 'translate(2 3)' -%}
+    {%- assign camera_xform = 'translate(5 219) scale(.405)' -%}
   {%- endif -%}
-  <svg class="bh-film bh-{{ size }}" viewBox="{{ bounds }}" role="img" aria-label="A photographer’s notebook: dusk settles over a lake. Bright stars appear first, then fainter ones. Their trails grow counterclockwise around the north celestial pole, close to Polaris.">
+  <svg class="bh-film bh-{{ size }}" viewBox="{{ bounds }}" role="img" aria-label="A photographer’s notebook: dusk settles over a lake. Bright stars appear first, then fainter ones. Their trails grow counterclockwise around the north celestial pole, close to Polaris. The print reads: {{ print_caption }}">
     <defs>
       <linearGradient id="bh-paper-{{ size }}" x2=".76" y2="1"><stop stop-color="#faf7ed"/><stop offset="1" stop-color="#eae6d8"/></linearGradient>
       <!-- Place the remaining sunset light just above the ridge, not under the lake. -->
       <linearGradient id="bh-dusk-{{ size }}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="193"><stop stop-color="#415473"/><stop offset=".48" stop-color="#8695a9"/><stop offset=".77" stop-color="#c2acac"/><stop offset="1" stop-color="#e2b595"/></linearGradient>
       <linearGradient id="bh-blue-{{ size }}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="193"><stop stop-color="#253852"/><stop offset=".48" stop-color="#4f6281"/><stop offset=".76" stop-color="#838497"/><stop offset="1" stop-color="#b79a95"/></linearGradient>
-      <linearGradient id="bh-deep-{{ size }}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="193"><stop stop-color="#101c32"/><stop offset=".45" stop-color="#20324c"/><stop offset=".74" stop-color="#384961"/><stop offset="1" stop-color="#586376"/></linearGradient>
+      <linearGradient id="bh-deep-{{ size }}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="193"><stop stop-color="#101420"/><stop offset=".45" stop-color="#202636"/><stop offset=".74" stop-color="#343948"/><stop offset="1" stop-color="#505566"/></linearGradient>
       <radialGradient id="bh-airglow-{{ size }}" cx="9%" cy="77%" r="66%"><stop stop-color="#efbe96" stop-opacity=".33"/><stop offset=".56" stop-color="#d2a6a3" stop-opacity=".11"/><stop offset="1" stop-color="#d2a6a3" stop-opacity="0"/></radialGradient>
       <linearGradient id="bh-lake-{{ size }}" x2=".02" y2="1"><stop stop-color="#bcaba0"/><stop offset=".48" stop-color="#8a9e9c"/><stop offset="1" stop-color="#678783"/></linearGradient>
       <linearGradient id="bh-deepwater-{{ size }}" x2=".03" y2="1"><stop stop-color="#859092"/><stop offset=".4" stop-color="#69818a"/><stop offset="1" stop-color="#344f58"/></linearGradient>
@@ -95,10 +99,9 @@
       <g id="bh-windows-{{ size }}" fill="#ffd395"><path d="M2-5h2v2H2zm4 0h1.8v2H6zm13-2h2v2.4h-2zm4 0h2v2.4h-2zm4 0h2v2.4h-2zm11 3h2v1.9h-2zm4-.2h2v2h-2zm15-1.3h2v2h-2zm4 .2h2v2h-2z"/></g>
     </defs>
     <rect width="100%" height="100%" fill="url(#bh-paper-{{ size }})"/>
-    {% include about-field-notes.html layout=size %}
     <g transform="{{ print_xform }}">
-      <rect x="4" y="5" width="438" height="278" fill="#716b5b" opacity=".15"/>
-      <rect width="438" height="278" fill="#fffdf2" stroke="#bcb7a6" stroke-width="1.1"/>
+      <rect x="4" y="5" width="438" height="298" fill="#716b5b" opacity=".15"/>
+      <rect width="438" height="298" fill="#fffdf2" stroke="#bcb7a6" stroke-width="1.1"/>
       <g transform="translate(12 10)" clip-path="url(#bh-frame-{{ size }})">
         <rect width="414" height="246" fill="url(#bh-dusk-{{ size }})"/>
         <rect class="bh-blue" width="414" height="246" fill="url(#bh-blue-{{ size }})"/>
@@ -144,8 +147,10 @@
       </g>
       <path d="m165-5 72-2 1 13-72 2z" fill="#d7c593" opacity=".7"/><path d="m170-2 61-1.5" stroke="#f2e6c5" stroke-width="1.3"/>
       <!-- Pencil registration ticks in the margin of the finished print. -->
-      <path d="M14 266h20m3.5 0h6m351 0h18" fill="none" stroke="#bdb9a6" stroke-width=".88"/>
+      <path d="M14 277h20m3.5 0h6" fill="none" stroke="#bdb9a6" stroke-width=".88"/>
+      <text x="426" y="282" text-anchor="end" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-size="{% if size == 'small' %}17{% else %}14{% endif %}" fill="#625d51">{{ print_caption }}</text>
     </g>
+    {% include about-field-notes.html layout=size transform=note_xform %}
     <g transform="{{ camera_xform }}" stroke-linejoin="round" stroke-linecap="round">
       <ellipse cx="90" cy="209" rx="91" ry="3" fill="#677365" opacity=".15"/>
       <g fill="none" stroke="#465d57">
@@ -157,7 +162,7 @@
       <path d="M75 100h29v7H75z" fill="#6b7971" stroke="#394f48"/><path d="M84 106h12v15H84z" fill="#bac1b0" stroke="#586e62"/>
       <path d="M81 118h18l5 5-4 6H78l-3-5z" fill="#596d61" stroke="#465749"/>
       <path d="m98 113 26 9" fill="none" stroke="#4c5f55" stroke-width="3.1"/><path d="m120 121 10 3.6" stroke="#66766a" stroke-width="4.2"/>
-      {% include about-sony-camera.html view="front" uid=size %}
+      {% include about-sony-camera.html uid=size %}
     </g>
   </svg>
 {%- endfor -%}

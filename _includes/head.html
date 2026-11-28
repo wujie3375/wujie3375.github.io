@@ -51,10 +51,6 @@
 {% assign profile_stylesheet = site.static_files | where: 'path', '/assets/css/profile.css' | first %}
 <link rel="stylesheet" href="{{ '/assets/css/profile.css' | relative_url }}?v={{ profile_stylesheet.modified_time | date: '%s' }}">
 
-<!--[if (lt IE 9) & (!IEMobile)]>
-<link rel="stylesheet" href="/assets/css/ie.css">
-<![endif]-->
-
 <meta http-equiv="cleartype" content="on">
 
 

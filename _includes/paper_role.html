@@ -41,15 +41,6 @@
     <span class="author-role author-role--{{ role_tag }}" data-role="{{ role_tag }}">{%- case role_tag -%}{%- when 'first' -%}First author{%- when 'co-first' -%}Co-first author{%- when 'corresponding' -%}Corresponding author{%- else -%}Co-author{%- endcase -%}</span>
   {%- endfor -%}
   </span>
-{%- elsif include.format == 'label' -%}
-  {%- case role_result_code -%}
-    {%- when 'first' -%}First author
-    {%- when 'co-first' -%}Co-first author
-    {%- when 'corresponding' -%}Corresponding author
-    {%- when 'first-corresponding' -%}First author and corresponding author
-    {%- when 'co-first-corresponding' -%}Co-first author and corresponding author
-    {%- else -%}Co-author
-  {%- endcase -%}
 {%- else -%}
   {{- role_result_code -}}
 {%- endif -%}

@@ -37,4 +37,6 @@ window.addEventListener('DOMContentLoaded', () => {
   filterPublications();
 });
 // 包括浏览器后退恢复的单选状态。
-window.addEventListener('pageshow', filterPublications);
+window.addEventListener('pageshow', event => {
+  if (event.persisted) filterPublications();
+});

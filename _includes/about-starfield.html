@@ -3,20 +3,20 @@
   about_sky.yml: selected Hipparcos Main Catalogue stars (ESA 1997, I/239/hip_main,
   https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=I/239/hip_main).
   A fixed camera facing the north celestial pole: r = 890 tan((90°−Dec)/2),
-  opening screen angle = (RA+167°) mod 360. V ≤ 6.02; crop to the swept field.
+  opening screen angle = (RA+167°) mod 360. V ≤ 6.85; crop to the swept field.
   Negative SVG angles go counterclockwise. Polaris uses its own catalogue position.
 {%- endcomment -%}
 <svg class="bh-library" width="0" height="0" aria-hidden="true" focusable="false">
   <defs>
-    {%- assign inks = '#c8dcff,#e7eeff,#faf3e5,#f4d4ac,#e9b999' | split: ',' -%}
+    {%- assign inks = '#c5d5ff,#dde6ff,#f4f1ed,#e6d3c2,#dbbaa7' | split: ',' -%}
     {%- for ink in inks %}
     <linearGradient id="bh-ink-{{ forloop.index0 }}" x1="0%" y1="100%" x2="0%" y2="0%">
       <stop stop-color="{{ ink }}" stop-opacity="0"/><stop offset=".07" stop-color="{{ ink }}" stop-opacity=".12"/>
       <stop offset=".22" stop-color="{{ ink }}" stop-opacity=".60"/><stop offset=".42" stop-color="{{ ink }}" stop-opacity=".90"/><stop offset="1" stop-color="{{ ink }}"/>
     </linearGradient>
     {%- endfor -%}
-    {%- comment -%} At −0.75° per 1% of the cycle, the tail starts where the
-       shutter opened (15/23/31%). Growing to 79% yields arcs of 48/42/36°.
+    {%- comment -%} At −1° per 1% of the cycle, the tail starts where the
+       shutter opened (11.25/17.25/23.25%). Growing to 59.25% yields arcs of 48/42/36°.
        In local coordinates y=0 is always the oldest, transparent end. {%- endcomment -%}
     {%- assign bands = 'bright,medium,faint' | split: ',' -%}
     {%- assign tail_angles = '-11.25,-17.25,-23.25' | split: ',' -%}
@@ -31,13 +31,14 @@
         {%- if s[3] < 3.8 -%}{%- assign group = 0 -%}{%- elsif s[3] < 5.05 -%}{%- assign group = 1 -%}{%- else -%}{%- assign group = 2 -%}{%- endif -%}
         {%- unless i == group -%}{%- continue -%}{%- endunless -%}
         {%- assign r = s[1] -%}
-        {%- assign q = 6.5 | minus: s[3] -%}
+        {%- assign q = 7.1 | minus: s[3] -%}
+        {%- assign width = q | times: 0.15 | plus: 0.37 | round: 2 -%}
         {%- assign bv = s[4] -%}
         {%- if bv < 0.17 -%}{% assign c = 0 %}{%- elsif bv < 0.46 -%}{% assign c = 1 %}{%- elsif bv < 0.82 -%}{% assign c = 2 %}{%- elsif bv < 1.28 -%}{% assign c = 3 %}{%- else -%}{% assign c = 4 %}{%- endif -%}
         {%- if layer == 'points' -%}
-        <circle transform="rotate({{ s[2] }})" cx="{{ r }}" r="{{ q | times: 0.29 | plus: 0.54 | round: 2 }}" fill="{{ inks[c] }}" opacity="{{ q | times: 0.13 | plus: 0.45 | at_most: 1 | round: 2 }}"/>
+        <circle transform="rotate({{ s[2] }})" cx="{{ r }}" r="{{ width | divided_by: 2.0 }}" fill="{{ inks[c] }}" opacity="{{ q | times: 0.12 | plus: 0.44 | at_most: 1 | round: 2 }}"/>
         {%- else -%}
-        <path transform="rotate({{ s[2] | plus: tail_angles[i] }})" d="M{{ r }} 0A{{ r }} {{ r }} 0 0 0 {{ r | times: cosines[i] | round: 2 }} {{ r | times: sines[i] | round: 2 }}" pathLength="1" stroke="url(#bh-ink-{{ c }})" stroke-width="{{ q | times: 0.24 | plus: 0.54 | round: 2 }}" stroke-opacity="{{ q | times: q | times: 0.083 | plus: 0.40 | at_most: 1 | round: 2 }}"/>
+        <path transform="rotate({{ s[2] | plus: tail_angles[i] }})" d="M{{ r }} 0A{{ r }} {{ r }} 0 0 0 {{ r | times: cosines[i] | round: 2 }} {{ r | times: sines[i] | round: 2 }}" pathLength="1" stroke="url(#bh-ink-{{ c }})" stroke-width="{{ width }}" stroke-opacity="{{ q | times: q | times: 0.06 | plus: 0.43 | at_most: 1 | round: 2 }}"/>
         {%- endif -%}
       {%- endfor %}
     </g>

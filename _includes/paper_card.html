@@ -8,7 +8,7 @@
 {% capture card_role %}{% include paper_role.html authors=include.authors author_order=include.author_order %}{% endcapture %}
 {% assign card_role = card_role | strip %}
 
-<article class="paper-card" data-paper-alias="{{ include.aliases | first | escape }}" data-author-role="{{ card_role }}">
+<article class="paper-card" data-author-role="{{ card_role }}">
     <div class="paper-card__meta">
         {% if include.date %}<div class="paper-card__date">{{ include.date | escape }}</div>{% endif %}
         {% unless include.show_role == false %}
@@ -41,22 +41,7 @@
 
     <div class="paper-card__footer">
         <div class="paper-card__links">
-            {% if include.journal and include.journal != false %}
-                {% if include.volume and include.volume != false and include.article_number and include.article_number != false %}
-                    {% if include.journal_link and include.journal_link != false %}
-                        <a href="{{ include.journal_link | escape }}"><em>{{ include.journal | escape }}</em> <strong>{{ include.volume }}</strong>, {{ include.article_number }}</a>
-                    {% else %}
-                        <em>{{ include.journal | escape }}</em> <strong>{{ include.volume }}</strong>, {{ include.article_number }}
-                    {% endif %}
-                {% else %}
-                    <em>{{ include.journal | escape }}</em> accepted
-                {% endif %}
-                {% if include.arxiv and include.arxiv != false %} | {% endif %}
-            {% endif %}
-            {% if include.arxiv and include.arxiv != false %}
-                <a href="https://arxiv.org/abs/{{ include.arxiv }}"><em>arXiv</em>:{{ include.arxiv }}</a>
-                {% if include.journal == false %} (under review){% endif %}
-            {% endif %}
+            {% include paper_links.html paper=include %}
         </div>
 
         <!-- 身份已移到日期后面，序号仍保留在右下角。 -->

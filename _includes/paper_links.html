@@ -1,0 +1,14 @@
+{% assign entry = include.paper %}
+{% if entry.journal %}
+  {% if entry.volume and entry.article_number %}
+    {% capture citation %}<em>{{ entry.journal | escape }}</em> <strong>{{ entry.volume }}</strong>, {{ entry.article_number }}{% endcapture %}
+    {% if entry.journal_link %}<a href="{{ entry.journal_link | escape }}">{{ citation }}</a>{% else %}{{ citation }}{% endif %}
+  {% else %}
+    <em>{{ entry.journal | escape }}</em> accepted
+  {% endif %}
+  {% if entry.arxiv %} | {% endif %}
+{% endif %}
+{% if entry.arxiv %}
+  <a href="https://arxiv.org/abs/{{ entry.arxiv }}"><em>arXiv</em>:{{ entry.arxiv }}</a>
+  {% if entry.journal == false %} (under review){% endif %}
+{% endif %}

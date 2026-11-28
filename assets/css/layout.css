@@ -29,9 +29,8 @@
   --space-icon-inward-shift: 90px;
 }
 
-/* 正文布局框架：普通内容页面用 #main，文章列表模板用 .content-layout。 */
-#main,
-.content-layout {
+/* 正文布局框架：普通内容页面使用 #main。 */
+#main {
   display: grid;
   grid-template-columns: var(--profile-column-width) minmax(0, 1fr);
   column-gap: var(--page-column-gap);
@@ -49,8 +48,7 @@
 }
 
 /* 左侧信息栏：位置由网格决定，margin 可用于局部微调。 */
-#main > .article-author-top,
-.content-layout > .article-author-top {
+#main > .article-author-top {
   display: block;
   float: none;
   width: auto;
@@ -59,8 +57,7 @@
 }
 
 /* 中间正文：实际宽度由上方 --page-text-width 和窗口可用空间共同决定。 */
-#main > article,
-.content-layout > #index {
+#main > article {
   display: block;
   float: none;
   width: auto;
@@ -188,8 +185,7 @@ body #rocket {
   }
 
   .navigation-wrapper,
-  #main,
-  .content-layout {
+  #main {
     position: relative;
     left: var(--page-center-shift);
   }
@@ -242,13 +238,11 @@ body #rocket {
     --page-shell-width: var(--page-text-width);
   }
 
-  #main,
-  .content-layout {
+  #main {
     display: block;
   }
 
-  #main > .article-author-top,
-  .content-layout > .article-author-top {
+  #main > .article-author-top {
     display: none;
   }
 
@@ -275,8 +269,7 @@ body #rocket {
     display: none;
   }
 
-  #main,
-  .content-layout {
+  #main {
     display: block;
     width: 100%;
     max-width: none;
@@ -284,7 +277,6 @@ body #rocket {
   }
 
   #main > .article-author-top,
-  .content-layout > .article-author-top,
   .page-with-toc #toc {
     display: none;
   }

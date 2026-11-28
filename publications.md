@@ -26,11 +26,6 @@ description: Research publications by Jie Wu, listed in reverse chronological or
 
 # Publications
 
-{% comment %}
-原柱状图保留，暂不渲染。
-{% include publication_chart.html papers=site.data.papers %}
-{% endcomment %}
-
 {% include publication_summary.html papers=site.data.papers %}
 
 <p class="publication-filter-hint" id="publication-filter-hint">Choose which publications to display.</p>
@@ -73,7 +68,6 @@ description: Research publications by Jie Wu, listed in reverse chronological or
         volume=pub.volume 
         article_number=pub.article_number 
         arxiv=pub.arxiv 
-        aliases=pub.aliases
         author_order=pub.author_order
         etal=pub.etal
         number=total_number %}

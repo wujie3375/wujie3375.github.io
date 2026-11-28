@@ -2,15 +2,29 @@
 {% assign research_card_theme = site.data.research | where: 'id', include.id | first %}
 {% assign research_card_papers = site.data.papers | sort: 'sortable_date' | reverse %}
 {% assign research_card_count = 0 %}
+{% capture research_card_items %}
 {% for paper in research_card_papers %}
   {% assign matches_theme = false %}
   {% for paper_alias in paper.aliases %}
-    {% if research_card_theme.paper_aliases contains paper_alias %}{% assign matches_theme = true %}{% endif %}
+    {% if research_card_theme.paper_aliases contains paper_alias %}{% assign matches_theme = true %}{% break %}{% endif %}
   {% endfor %}
   {% if matches_theme %}
     {% assign research_card_count = research_card_count | plus: 1 %}
+    {% capture research_role %}{% include paper_role.html authors=paper.authors author_order=paper.author_order %}{% endcapture %}
+    {% assign research_role = research_role | strip %}
+    <li class="research-paper" data-author-role="{{ research_role }}">
+      <div class="research-paper-meta">
+        <span>{{ paper.year }}</span>
+        {% include paper_role.html code=research_role format="tags" %}
+      </div>
+      <h3>{{ paper.title | escape | replace: '$g$', '<i>g</i>' }}</h3>
+      <div class="research-paper-details">
+        {% include paper_links.html paper=paper %}
+      </div>
+    </li>
   {% endif %}
 {% endfor %}
+{% endcapture %}
 
 <section class="research-theme" id="{{ include.id }}" aria-labelledby="{{ include.id }}-title">
   <div class="research-theme-heading">
@@ -62,41 +76,7 @@
   <details class="research-papers">
     <summary>Related papers <span class="research-count">({{ research_card_count }})</span></summary>
     <ul class="research-paper-list" aria-label="Papers on {{ include.title | escape }}">
-      {% for paper in research_card_papers %}
-        {% assign matches_theme = false %}
-        {% for paper_alias in paper.aliases %}
-          {% if research_card_theme.paper_aliases contains paper_alias %}{% assign matches_theme = true %}{% endif %}
-        {% endfor %}
-        {% if matches_theme %}
-          {% capture research_role %}{% include paper_role.html authors=paper.authors author_order=paper.author_order %}{% endcapture %}
-          {% assign research_role = research_role | strip %}
-          <li class="research-paper" data-author-role="{{ research_role }}">
-            <div class="research-paper-meta">
-              <span>{{ paper.year }}</span>
-              {% include paper_role.html code=research_role format="tags" %}
-            </div>
-            <h3>{{ paper.title | escape | replace: '$g$', '<i>g</i>' }}</h3>
-            <div class="research-paper-details">
-              {% if paper.journal and paper.journal != false %}
-                {% if paper.volume and paper.volume != false and paper.article_number and paper.article_number != false %}
-                  {% if paper.journal_link and paper.journal_link != false %}
-                    <a href="{{ paper.journal_link | escape }}"><em>{{ paper.journal | escape }}</em> <strong>{{ paper.volume }}</strong>, {{ paper.article_number }}</a>
-                  {% else %}
-                    <em>{{ paper.journal | escape }}</em> <strong>{{ paper.volume }}</strong>, {{ paper.article_number }}
-                  {% endif %}
-                {% else %}
-                  <em>{{ paper.journal | escape }}</em> accepted
-                {% endif %}
-                {% if paper.arxiv and paper.arxiv != false %} | {% endif %}
-              {% endif %}
-              {% if paper.arxiv and paper.arxiv != false %}
-                <a href="https://arxiv.org/abs/{{ paper.arxiv }}"><em>arXiv</em>:{{ paper.arxiv }}</a>
-                {% if paper.journal == false %} (under review){% endif %}
-              {% endif %}
-            </div>
-          </li>
-        {% endif %}
-      {% endfor %}
+      {{ research_card_items }}
     </ul>
   </details>
 </section>
