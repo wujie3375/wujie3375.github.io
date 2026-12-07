@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999996 (TeX Live 2024) (preloaded format=xelatex 2024.11.30)  28 NOV 2026 11:21
+This is XeTeX, Version 3.141592653-2.6-0.999996 (TeX Live 2024) (preloaded format=xelatex 2024.11.30)  7 DEC 2026 09:57
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1421,10 +1421,10 @@ Package logreq Info: Writing requests to 'cv.run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 40227 strings out of 474773
- 825304 string characters out of 5754168
- 1951842 words of memory out of 5000000
- 61717 multiletter control sequences out of 15000+600000
+ 40232 strings out of 474773
+ 825506 string characters out of 5754168
+ 1952842 words of memory out of 5000000
+ 61722 multiletter control sequences out of 15000+600000
  569984 words of font info for 149 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
  116i,12n,121p,584b,4938s stack positions out of 10000i,1000n,20000p,200000b,200000s

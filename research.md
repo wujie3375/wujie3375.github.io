@@ -52,15 +52,15 @@ Reliable gravitational-wave astronomy requires waveform models that are both acc
   animation="waveform-modeling"
 %}
 
-<!-- Tests of Gravity -->
+<!-- Gravity and Black Holes -->
 {% capture modified_gravity_description %}
-Testing gravity requires understanding both how alternative theories change gravitational-wave signals and how detectors can measure those changes. My work connects black-hole scalar charges with binary dynamics, inspiral waveforms, additional polarizations, and dispersive propagation in massive scalar–Gauss–Bonnet gravity. Complementary studies investigate parametrized deviations from general relativity, detector networks, and time-delay interferometry, and develop analytical waveform derivatives for efficient Fisher-matrix forecasts.
+I use gravitational-wave observations to test gravity and study black hole growth. My work examines how alternative theories change inspiral waveforms and predicts how well detector networks can constrain deviations from general relativity, including additional polarizations. Using binary black hole mergers from GWTC-5.0, I also constrain cosmological coupling while allowing for gas accretion.
 {% endcapture %}
 
 {% include research_card.html
   id="modified-gravity"
-  title="Tests of Gravity"
-  question="How can gravitational waves reveal physics beyond general relativity?"
+  title="Gravity and Black Holes"
+  question="How can gravitational waves test gravity and reveal how black holes grow?"
   description=modified_gravity_description
   animation="modified-gravity"
 %}
