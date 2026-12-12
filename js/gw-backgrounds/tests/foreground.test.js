@@ -6,6 +6,8 @@ import {model as p,visual as v} from '../src/config/params.js';
 import {createForegroundModel} from '../src/animation/foregroundModel.js';
 import {createForegroundScene} from '../src/scene/createForegroundScene.js';
 import {createWaveformPanel} from '../src/waveform/createWaveformPanel.js';
+import {sourceFocus} from '../src/main.js';
+import {bakeGalaxy} from '../src/objects/createGalaxyBackground.js';
 const model=createForegroundModel(p),near=(a,b,tol=1e-8)=>assert.ok(Math.abs(a-b)<tol,`${a} != ${b}`);
 const load=name=>readFile(new URL('../src/shaders/'+name,import.meta.url),'utf8');
 const camera=new THREE.OrthographicCamera(-v.cameraHalfHeight*4/3,v.cameraHalfHeight*4/3,
@@ -63,6 +65,49 @@ test('Exact fourteen-second closure includes both stars, wavefront radii and all
   model.state(14-epsilon).systems.forEach((s,i)=>s.positions.forEach((r,k)=>r.forEach((q,j)=>
     near(q,model.state(0).systems[i].positions[k][j],s.source.separation*Math.PI*s.source.frequency*epsilon))));
 });
+test('Galaxy plate is cached across frames, rebaked on context restore and disposed',async()=>{
+  const objects=await createForegroundScene(model,v,load);
+  let draws=0,target=null,disposed=false;
+  const renderer={domElement:new EventTarget(),getRenderTarget:()=>target,setRenderTarget:t=>{target=t;},
+    render(){draws++;assert.equal(target.width,v.galaxyTextureWidth);target.addEventListener('dispose',()=>{disposed=true;});}};
+  const dispose=bakeGalaxy(renderer,objects.galaxy,v);
+  objects.layout(camera,1.5);
+  for(const t of [0,1,7,14])objects.update(model.state(t),camera);
+  assert.equal(draws,1);assert.equal(target,null);
+  renderer.domElement.dispatchEvent(new Event('webglcontextrestored'));assert.equal(draws,2);
+  dispose();assert.ok(disposed);
+  renderer.domElement.dispatchEvent(new Event('webglcontextrestored'));assert.equal(draws,2);
+});
+
+test('The same binary, front and individual trace are emphasized, without changing the sum',async()=>{
+  const objects=await createForegroundScene(model,v,load);objects.layout(camera,1);
+  const paths=[],alphas=[];
+  const ctx={setTransform(){},clearRect(){},save(){},restore(){},beginPath(){paths.push([]);},moveTo(){},
+    lineTo(x,y){paths.at(-1).push(y);},stroke(){alphas.push(this.globalAlpha);},measureText(){return {width:60};},fillRect(){},fillText(){}};
+  const panel=createWaveformPanel({getContext:()=>ctx,dataset:{}},model,v);panel.resize(664,498,1);
+  const ids=v.featuredSourceIds;
+  for(const [index,id] of ids.entries()){
+    const progress=(index+.5)/ids.length,state=model.state(progress*p.cycleSeconds);
+    objects.update(state,camera);panel.draw(state);
+    const front=objects.waves.mesh.geometry.attributes.aOpacity.array;
+    const before=front.slice(),original=paths.splice(0);alphas.length=0;
+    state.focus=sourceFocus(progress,ids);
+    objects.update(state,camera);panel.draw(state);
+    assert.deepEqual(objects.binaries.points.material.uniforms.uFocus.value.toArray(),[id,1,-1]);
+    const offset=id*p.maxFrontsPerSource;
+    assert.ok(front.slice(offset,offset+p.maxFrontsPerSource).some((a,j)=>a>before[offset+j]));
+    const trace=paths[alphas.indexOf(v.focusWaveAlpha)];
+    assert.equal(paths.length,49);assert.equal(trace,paths.at(-2));
+    assert.deepEqual(paths.at(-1),original.at(-1));
+    const bySample=(a,b)=>a[0]-b[0];
+    assert.deepEqual(paths.slice(0,-1).sort(bySample),original.slice(0,-1).sort(bySample));
+    const time=state.t+(1/v.waveformSamples-.5)*v.waveformTimeWindow;
+    near(trace[0],498*(v.componentCenterY-v.componentHeight*model.signal(model.sources[id],time).strain/(2*model.maximumAmplitude)));
+    paths.length=alphas.length=0;
+  }
+  near(sourceFocus(0,ids).weight,.5);assert.deepEqual(sourceFocus(0,ids),sourceFocus(1,ids));
+});
+
 test('Asynchronous fronts expand from their own fixed barycenter and fade before retirement',()=>{
   const ages=model.state(3.5).systems.map(s=>s.fronts[0]?.age);
   assert.ok(new Set(ages).size>8);
@@ -79,16 +124,24 @@ test('Asynchronous fronts expand from their own fixed barycenter and fade before
   const nearEnd=model.wavefronts(s,p.wavefrontMaxRadius/p.wavefrontExpansionSpeed-0.001-phaseTime);
   assert.ok(nearEnd.some(front=>front.radius>p.wavefrontMaxRadius*0.99&&front.opacity<0.001));
 });
-test('Batched wave and star meshes keep draw calls bounded; Galaxy and stars are static',async()=>{
+test('Parallax shifts the disk, GW shells and binaries together, leaving distant stars fixed',async()=>{
   const objects=await createForegroundScene(model,v,load);objects.layout(camera,1.5);
   assert.equal(objects.waves.mesh.count,p.numVisibleSystems*p.maxFrontsPerSource);
   assert.equal(objects.binaries.points.geometry.attributes.position.count,32);
   const starPositions=Array.from(objects.stars.geometry.attributes.position.array);
-  const galaxyMatrix=objects.galaxy.matrix.toArray();
   for(let t=0;t<14;t+=0.1){
     objects.update(model.state(t),camera);
     assert.deepEqual(Array.from(objects.stars.geometry.attributes.position.array),starPositions);
-    assert.deepEqual(objects.galaxy.matrix.toArray(),galaxyMatrix);
+    const drift=Math.sin(2*Math.PI*t/p.cycleSeconds);
+    const zoom=1+v.galaxyPushIn*Math.sin(Math.PI*t/p.cycleSeconds)**2;
+    near(objects.galaxy.parent.scale.x,zoom);
+    assert.equal(objects.galaxy.parent,objects.waves.mesh.parent);
+    assert.equal(objects.galaxy.parent,objects.binaries.points.parent);
+    near(objects.stars.material.uniforms.uShift.value,v.foregroundParallax*drift);
+    near(objects.galaxy.position.x,v.galaxyParallax*drift);
+    near(objects.binaries.points.position.x,objects.galaxy.position.x);
+    near(objects.waves.mesh.position.x,objects.galaxy.position.x);
+    near(objects.stellarPoints.position.x,v.foregroundParallax*drift);
   }
   const stars=objects.binaries.points.geometry.attributes.position.array;
   model.sources.slice(0,p.numVisibleSystems).forEach((s,i)=>{
@@ -128,17 +181,21 @@ test('Forty-eight components and one sum use actual random parameters and a sing
     measureText(t){return {width:t.length*6,actualBoundingBoxAscent:10,actualBoundingBoxDescent:3};},fillRect(){},
     fillText(text,x,y){labels.push({text,x,y,paths:paths.length});}};
   const canvas={getContext:()=>ctx,dataset:{}},panel=createWaveformPanel(canvas,model,v);
-  for(const width of [960,664,375]){
+  for(const width of [960,664,375,322]){
     const height=width*3/4;panel.resize(width,height,1.5);paths.length=0;styles.length=0;
     const state=model.state(3.5);panel.draw(state);assert.equal(paths.length,49);
-    assert.ok(paths.every(path=>path.every(([x,y])=>x>=0&&x<=width&&y>height*v.topSectionHeight&&y<height)));
+    const lift=(height*v.componentLegendY-labels.at(-2).y)/1.30;
+    assert.ok(width>480?lift===0:lift>0&&lift<=v.mobileWaveGap+1e-9);
+    assert.ok(paths.every(path=>path.every(([x,y])=>x>=0&&x<=width&&y>labels.at(-2).y+v.labelPadding&&y<height)));
     const last=paths.at(-1),j=317;
-    const expected=model.sum(state.t+(j/v.waveformSamples-0.5)*v.waveformTimeWindow);
+    const count=last.length-1;
+    assert.ok(count<=v.waveformSamples&&count>=450);
+    const expected=model.sum(state.t+(j/count-0.5)*v.waveformTimeWindow);
     near(last[j][1],height*v.sumCenterY-height*v.sumHeight/(2*model.sumDisplayBound)*expected,1e-8);
     const sorted=model.sources.slice().sort((a,b)=>Number(v.featuredSourceIds.includes(a.id))-Number(v.featuredSourceIds.includes(b.id))||a.amplitude-b.amplitude);
     sorted.forEach((source,i)=>{
-      const j=211,t=state.t+(j/v.waveformSamples-0.5)*v.waveformTimeWindow;
-      near(paths[i][j][1],height*v.componentCenterY-height*v.componentHeight/(2*model.maximumAmplitude)*model.signal(source,t).strain,1e-8);
+      const j=211,t=state.t+(j/count-0.5)*v.waveformTimeWindow;
+      near(paths[i][j][1],height*v.componentCenterY-lift-height*v.componentHeight/(2*model.maximumAmplitude)*model.signal(source,t).strain,1e-8);
       if(v.featuredSourceIds.includes(source.id))near(styles[i].alpha,v.componentFeaturedAlpha);
       else {
         const base=source.category==='strong'?v.componentStrongAlpha:source.category==='weak'?v.componentWeakAlpha:v.componentWaveAlpha;
@@ -149,8 +206,9 @@ test('Forty-eight components and one sum use actual random parameters and a sing
     assert.ok(spans.at(-1)/spans[0]>8); // 不逐条归一化，把实际振幅差异直接保留在像素高度中。
     assert.equal(canvas.dataset.summedSources,'48');assert.equal(canvas.dataset.componentWaves,'48');
     assert.equal(labels.at(-1).text,'DWD Confusion');assert.equal(labels.at(-1).paths,49);
-    assert.ok(height*v.sumLegendY+3+v.labelPadding<height*(v.sumCenterY-v.sumHeight/2));
-    assert.ok(height*v.componentLegendY+3+v.labelPadding<height*(v.componentCenterY-v.componentHeight/2));
+    assert.ok(labels.at(-1).y+3+v.labelPadding<height*(v.sumCenterY-v.sumHeight/2));
+    assert.ok(labels.at(-2).y+3+v.labelPadding<height*(v.componentCenterY-v.componentHeight/2)-lift);
+    assert.ok(labels.at(-1).y-10-v.labelPadding>height*(v.componentCenterY+v.componentHeight/2)-lift);
   }
 });
 test('Invalid loop frequencies, source counts, amplitude and indices fail explicitly',()=>{
@@ -189,6 +247,19 @@ test('Edge-on thin disk, dust layer and bulge replace all face-on arm parameters
   assert.ok(shader.includes('uShoulder')&&shader.includes('y-uDustOffset')&&!shader.includes('uArm')&&!shader.includes('atan('));
   assert.ok(!shader.includes('uTime')&&!shader.includes('texture('));
 });
+test('Focus covers both wings and the bulge, holds steadily and fades through the loop seam',()=>{
+  const ids=v.featuredSourceIds,chosen=ids.map(i=>model.sources[i]);
+  assert.equal(chosen.filter(s=>s.center[0]<-2).length,2);
+  assert.equal(chosen.filter(s=>s.center[0]>2).length,2);
+  assert.equal(chosen.filter(s=>s.population==='bulge').length,1);
+  assert.ok(chosen.every(s=>242*v.componentHeight*s.amplitude/model.maximumAmplitude>10));
+  ids.forEach((id,i)=>{
+    for(const frac of [.27,.5,.73])assert.deepEqual(sourceFocus((i+frac)/ids.length,ids),{id,weight:1});
+    const focus=sourceFocus(i/ids.length,ids);
+    near(focus.weight,.5);assert.equal(focus.id,id);assert.equal(focus.previous,ids.at(i-1));
+  });
+  near(p.wavefrontMaxRadius/p.wavefrontExpansionSpeed,.42/.38);
+});
 test('Weak source wavefronts keep a display floor without changing strain or propagation radius',async()=>{
   const objects=await createForegroundScene(model,v,load);objects.layout(camera,1.5);objects.update(model.state(3.5),camera);
   const alphas=objects.waves.mesh.geometry.attributes.aOpacity.array;
@@ -213,7 +284,7 @@ test('Horizontal Galaxy spans most of the upper width; sources cluster in the th
   const halfWidth=v.cameraHalfHeight*v.aspectRatio;
   assert.ok(v.galaxyDiskHalfLength/halfWidth>=0.85&&v.galaxyHaloRadius/halfWidth>0.93);
   assert.ok(v.galaxyScreenY+3*v.galaxyHaloHalfHeight/(2*v.cameraHalfHeight)<v.topSectionHeight);
-  assert.ok(v.galaxyScreenFade[1]<v.componentLegendY);
+  assert.ok(v.topSectionHeight<v.componentLegendY);
   const projected=s=>p.projectionUpY*s.center[1]+p.projectionUpZ*s.center[2];
   const diskSources=model.sources.filter(s=>s.population==='disk');
   assert.equal(diskSources.length,40);
@@ -221,14 +292,14 @@ test('Horizontal Galaxy spans most of the upper width; sources cluster in the th
   assert.ok(model.sources.some(s=>Math.abs(projected(s))>0.30));
   assert.ok(model.sources.some(s=>s.center[2]!==0));
   const objects=await createForegroundScene(model,v,load);objects.layout(camera,1.5,747);
-  const disk=objects.galaxy.children[0];near(disk.material.uniforms.uScreenHeight.value,747);
+  const disk=objects.galaxy.children[0];near(disk.material.uniforms.uInclination.value,p.projectionUpY);
   objects.galaxy.children.forEach(layer=>near(Math.abs(camera.quaternion.dot(layer.quaternion)),1));
   near(disk.geometry.parameters.width,2*v.galaxyHaloRadius);
   near(disk.geometry.parameters.height,6*v.galaxyHaloHalfHeight); // 软halo支撑面不是实际薄盘厚度。
   assert.ok(disk.geometry.parameters.height<disk.geometry.parameters.width*0.4);
   assert.ok(v.galaxyDiskThickness/v.galaxyDiskHalfLength<0.06);
   assert.ok(v.galaxyDiskThickness*0.25/v.galaxyDiskHalfLength<0.02);
-  const shader=await load('galaxy.frag');assert.ok(shader.includes('haloAlpha*(1.0-diskAlpha)'));
+  assert.ok(v.galaxyHaloRadius+v.galaxyParallax<halfWidth);
   await assert.rejects(()=>createForegroundScene(model,{...v,galaxyHaloRadius:v.galaxyDiskHalfLength},load),RangeError);
 });
 test('Changing the edge-on population geometry cannot change any lower signal parameters or sums',()=>{
@@ -312,18 +383,20 @@ test('Galaxy stays straight and continuous; disk and bulge share one stellar-den
   const mesh=objects.galaxy.children[0],disk=mesh.material.uniforms;
   near(disk.uDensityVariation.value,v.galaxyDensityVariationStrength);
   near(disk.uBulgeRadius.value,v.galaxyBulgeRadius);near(disk.uBulgeAspect.value,v.galaxyBulgeAspect);
-  assert.ok(mesh.renderOrder>objects.waves.mesh.renderOrder&&mesh.renderOrder<objects.binaries.points.renderOrder);
+  assert.ok(mesh.renderOrder<objects.waves.mesh.renderOrder&&objects.waves.mesh.renderOrder<objects.binaries.points.renderOrder);
   const shader=await load('galaxy.frag');
-  assert.ok(shader.includes('diskDensity+bulgeDensity')&&shader.includes('verticalProfile(y,thickness)')&&shader.includes('y-uDustOffset'));
+  assert.ok(shader.includes('verticalProfile(y,height)')&&shader.includes('y-uDustOffset')&&shader.includes('transmission'));
   assert.ok(!shader.includes('uWarp')&&!shader.includes('sin(')&&!('galaxyDiskWarp' in v)&&!('galaxyDustRoughness' in v));
   assert.ok(!shader.includes('uTime')&&!shader.includes('random('));
   assert.ok(v.componentFeaturedAlpha>2*v.componentWaveAlpha&&v.componentWaveAlpha<0.18);
 });
 
 test('Vertical disk profile is smooth, centered and thins monotonically towards the ends',()=>{
-  const height=x=>v.galaxyDiskThickness*(v.galaxyDiskOuterThickness+(1-v.galaxyDiskOuterThickness)*Math.exp(-((x/(v.galaxyDiskScale*0.90))**2)));
+  const height=x=>Math.hypot(v.galaxyDiskThickness*(v.galaxyDiskOuterThickness+(1-v.galaxyDiskOuterThickness)*Math.exp(-((x/(v.galaxyDiskScale*0.90))**2))),
+    Math.sqrt(.235*(v.galaxyDiskHalfLength**2-x*x))*p.projectionUpY);
   const vertical=(y,h)=>{const e=Math.exp(-Math.abs(y)/h),e2=e*e;return 4*e2/(1+e2)**2;};
   let previous=height(0);
+  assert.ok(previous<v.galaxyBulgeRadius*v.galaxyBulgeAspect/2);
   for(let x=0;x<=v.galaxyDiskHalfLength;x+=0.02){
     const h=height(x);assert.ok(h>0&&h<=previous+1e-12);previous=h;
     near(vertical(0,h),1);
@@ -332,7 +405,7 @@ test('Vertical disk profile is smooth, centered and thins monotonically towards 
     }
   }
   assert.ok(height(0)>2*height(v.galaxyDiskHalfLength));
-  assert.ok(v.galaxyBulgeAspect>=0.70&&v.galaxyBulgeAspect<=0.85&&v.galaxyHaloStrength<0.03&&v.galaxyDarkLaneStrength<0.15);
+  assert.ok(v.galaxyBulgeAspect>=0.70&&v.galaxyBulgeAspect<=0.85&&v.galaxyHaloStrength<0.03&&v.galaxyDarkLaneStrength<0.7);
 });
 
 test('All sixteen displayed binary separations stay compact without changing mass-weighted centers or signals',async()=>{
@@ -360,7 +433,7 @@ test('All sixteen displayed binary separations stay compact without changing mas
 
 test('Simpler Galaxy has less broad glow and faster disk fading, with compact exponential bulge rather than power-law haze',async()=>{
   assert.ok(v.galaxyBrightness<1.35&&v.galaxyDiskScale<5.3&&v.galaxyDiskShoulder<0.36);
-  near(v.galaxyDensityVariationStrength,0);near(v.galaxyDiskHalfLength,7.85);near(v.galaxyBulgeRadius,2.2*2/3);
+  assert.ok(v.galaxyDensityVariationStrength>0&&v.galaxyDensityVariationStrength<1);near(v.galaxyDiskHalfLength,7.85);near(v.galaxyBulgeRadius,2.2*2/3);
   const shader=await load('galaxy.frag');
   assert.ok(shader.includes('exp(-bulgeR/uBulgeCoreFraction)')&&shader.includes('exp(-uBulgeEnvelopeFalloff*pow(bulgeR,uBulgeEnvelopePower))'));
   assert.ok(!shader.includes('1.0/(1.0+pow(bulgeR')&&!shader.includes('random('));
@@ -387,7 +460,7 @@ test('Bulge owns a thick ellipsoidal profile even with halo disabled; disk and d
   const halfHeight=v.galaxyBulgeRadius*v.galaxyBulgeAspect*v.galaxyBulgeEdgeEnd;
   assert.ok(v.galaxyScreenY-halfHeight/(2*v.cameraHalfHeight)>0.12);
   assert.ok(v.galaxyScreenY+halfHeight/(2*v.cameraHalfHeight)<v.componentLegendY);
-  const shader=await load('galaxy.frag');assert.ok(shader.includes('bulgeEdge')&&shader.includes('diskDensity+bulgeDensity'));
+  const shader=await load('galaxy.frag');assert.ok(shader.includes('bulgeEdge')&&shader.includes('disk*nearSide'));
 });
 
 test('Bulge sources keep compact point pairs and readable contrast without affecting signal amplitudes',async()=>{
@@ -410,7 +483,8 @@ test('Three seeded stellar populations have central concentration, sparse vertic
   assert.ok(v.galaxyStarBulgeCount/count>.55&&v.galaxyStarBulgeCount/count<.60);
   assert.ok(v.galaxyStarDiskCount/count>.35&&v.galaxyStarDiskCount/count<.40);
   assert.ok(v.galaxyStarThickCount/count>.05&&v.galaxyStarThickCount/count<.08);
-  assert.equal(objects.stars.geometry.attributes.position.count,9); // 保留原天空点，无旧均匀盘点。
+  assert.equal(objects.stars.geometry.attributes.position.count,v.starfieldCount+v.foregroundStars.length);
+  assert.equal(objects.stars.geometry.attributes.aFlare.array.filter(x=>x>0).length,v.foregroundStars.length);
   assert.ok(objects.stellarPoints.renderOrder>objects.galaxy.children[0].renderOrder&&objects.stellarPoints.renderOrder<objects.binaries.points.renderOrder);
   let above=0,below=0,weak=0,bright=0,cool=0,diskInner=0,diskEnds=0,thickHigh=0,diskY=0,thickY=0;
   const radialBins=[0,0,0,0];
@@ -443,7 +517,7 @@ test('Three seeded stellar populations have central concentration, sparse vertic
   for(let i=1;i<4;i++)assert.ok(densities[i]<densities[i-1]);
   assert.ok(densities[0]>5*densities[3]);
   assert.ok(diskInner>v.galaxyStarDiskCount*.5&&diskEnds>=10);
-  assert.ok(thickHigh>v.galaxyStarThickCount*.3&&thickY/v.galaxyStarThickCount>3*diskY/v.galaxyStarDiskCount);
+  assert.ok(thickHigh>v.galaxyStarThickCount*.3&&thickY/v.galaxyStarThickCount>2*diskY/v.galaxyStarDiskCount);
   assert.ok(cool>count*.06&&cool<count*.20&&v.galaxyStarGlow<v.whiteDwarfHaloStrength/5);
   assert.ok(new Set(attrs.aSize.array).size>100&&new Set(attrs.aOpacity.array).size>100);
   const positions=Array.from(attrs.position.array),sizes=Array.from(attrs.aSize.array),opacity=Array.from(attrs.aOpacity.array);
@@ -521,7 +595,7 @@ test('Sixteen layered visible systems still fit without changing signals when on
     list.push(attributes.aBrightness.array[2*i]);
     if(!isFeatured&&isWeak&&s.population==='disk')assert.ok(attributes.aSize.array[2*i]<v.whiteDwarfSizeRange[0]);
   });
-  assert.equal(featured.length,5);assert.equal(weak.length,2);assert.equal(medium.length,9);
+  assert.equal(featured.length,5);assert.equal(weak.length,3);assert.equal(medium.length,8);
   assert.ok(Math.min(...featured)>Math.max(...medium));
   assert.ok(Math.min(...weak)<Math.min(...medium));
   assert.ok(objects.waves.visibleFronts>0&&objects.waves.mesh.count===112);

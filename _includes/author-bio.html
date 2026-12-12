@@ -1,5 +1,7 @@
 <div class="author-profile">
   <img src="{{ '/images/' | append: site.owner.avatar | relative_url }}"
+       {% if site.owner.avatar == 'wujie25.jpg' %}srcset="/images/wujie25-816.webp 816w" sizes="220px" height="288"{% endif %}
+       fetchpriority="high" decoding="sync"
        class="bio-photo"
        alt="{{ site.owner.name }} bio photo"
        width="220">

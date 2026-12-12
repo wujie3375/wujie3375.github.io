@@ -9,34 +9,41 @@ function toggleAuthors(uniqueId) {
   more.setAttribute('aria-expanded', String(expanding));
   (expanding ? full.querySelector('button') : more).focus();
 }
-// 原生 radio 保证两项互斥；保留方框勾选外观与共享身份规则。
-function filterPublications() {
-  const controls = document.querySelectorAll('.publication-filters input[name="publication-view"]');
-  const list = document.getElementById('all-articles');
-  if (!controls.length || !list) return;
-  const showFirst = Array.from(controls).some(input => input.checked && input.value === 'first');
-  const cards = Array.from(list.querySelectorAll('.paper-card'));
-  cards.forEach(card => {
-    // 与原 First author 筛选一致，保留共一/通讯身份的既有归类逻辑。
-    card.hidden = showFirst && card.dataset.authorRole === 'co-author';
-  });
-  const visibleCards = cards.filter(card => !card.hidden);
-  visibleCards.forEach((card, index) => {
-    const number = card.querySelector('.paper-card__number');
-    if (number) number.textContent = '#' + (visibleCards.length - index);
-  });
-  list.querySelectorAll('.publication-year').forEach(section => {
-    section.hidden = !Array.from(section.querySelectorAll('.paper-card')).some(card => !card.hidden);
-  });
-  document.dispatchEvent(new Event('toc:refresh'));
-}
+// 按原始书目信息检索，不受作者折叠和 MathJax 替换标题的影响。
 window.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('.publication-filters input').forEach(input => {
-    input.addEventListener('change', filterPublications);
+  const controls = document.querySelectorAll('.publication-filters input');
+  const list = document.getElementById('all-articles');
+  const search = document.getElementById('paper-search');
+  if (!controls.length || !list || !search) return;
+  const status = search.parentElement.querySelector('[role="status"]');
+  const normalize = text => text.toLowerCase().replace(/[$*†]/g, '').replace(/[-–—:]+/g, ' ').trim();
+  const cards = Array.from(list.querySelectorAll('.paper-card'));
+  const index = cards.map(card => normalize(card.dataset.search));
+  const firstOnly = document.querySelector('.publication-filters input[value="first"]');
+  function filterPublications() {
+    const query = normalize(search.value);
+    const terms = query.split(/\s+/);
+    let count = 0;
+    cards.forEach((card, i) => {
+      const excluded = firstOnly.checked && card.dataset.authorRole === 'co-author';
+      card.hidden = excluded || !terms.every(term => index[i].includes(term));
+      if (!card.hidden) count++;
+    });
+    let number = count;
+    for (const card of cards) {
+      if (!card.hidden) card.querySelector('.paper-card__number').textContent = '#' + number--;
+    }
+    list.querySelectorAll('.publication-year').forEach(section => {
+      section.hidden = !section.querySelector('.paper-card:not([hidden])');
+    });
+    status.textContent = !query ? '' : count ? count + (count === 1 ? ' paper found' : ' papers found') : 'No matching papers. Try another search or filter.';
+    document.dispatchEvent(new Event('toc:refresh'));
+  }
+  search.parentElement.hidden = false;
+  search.addEventListener('input', filterPublications);
+  controls.forEach(input => input.addEventListener('change', filterPublications));
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) filterPublications();
   });
   filterPublications();
-});
-// 包括浏览器后退恢复的单选状态。
-window.addEventListener('pageshow', event => {
-  if (event.persisted) filterPublications();
 });

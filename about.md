@@ -2,6 +2,7 @@
 layout: page
 permalink: /about
 title: About
+description: Meet Jie Wu, a PhD student in Physics at Chongqing University studying gravitational waves from compact binaries.
 ---
 
 <!-- # <span style="color:red">The website is not completed.</span> -->
@@ -31,35 +32,35 @@ Outside research, the same curiosity draws me to the sky, engineering, photograp
 <div class="about-interests">
 <ul>
   <li>
-    <span class="hobby-card__icon" aria-hidden="true">🔭</span>
+    {% include hobby_icon.html name="telescope" %}
     <div class="hobby-card__text">
       <strong>Physics &amp; Astronomy</strong>
       <p>I never get tired of asking how the universe works, and why it works that way.</p>
     </div>
   </li>
   <li>
-    <span class="hobby-card__icon" aria-hidden="true">🚀</span>
+    {% include hobby_icon.html name="rocket" %}
     <div class="hobby-card__text">
       <strong>Aerospace</strong>
       <p>Rockets, satellites, and ambitious engineering never stop being exciting.</p>
     </div>
   </li>
   <li>
-    <span class="hobby-card__icon" aria-hidden="true">📷</span>
+    {% include hobby_icon.html name="camera" %}
     <div class="hobby-card__text">
       <strong>Photography</strong>
       <p>Capturing star trails, night skies, and quiet moments from a different angle.</p>
     </div>
   </li>
   <li>
-    <span class="hobby-card__icon" aria-hidden="true">✈️</span>
+    {% include hobby_icon.html name="plane" %}
     <div class="hobby-card__text">
       <strong>Aircraft</strong>
       <p>Giant machines in the sky never stop being fascinating.</p>
     </div>
   </li>
   <li>
-    <span class="hobby-card__icon" aria-hidden="true">🎬</span>
+    {% include hobby_icon.html name="anime" %}
     <div class="hobby-card__text">
       <strong>Anime</strong>
       <p>Great stories, memorable characters, and emotional damage delivered with style.</p>
@@ -84,9 +85,9 @@ If you’d like to talk about gravitational waves, physics, collaboration, or ju
 - {% include research_interest_icon.html name="detectors" %} **GW detectors**  
   Space- and ground-based detectors, detector response, time-delay interferometry, multiband observations.
 - {% include research_interest_icon.html name="binaries" %} **Compact-binary astrophysics**  
-  Binary black holes, hierarchical triples, supermassive black holes, AGN disks, globular clusters.
-- {% include research_interest_icon.html name="gravity" %} **Tests of gravity**  
-  Modified gravity, massive scalar fields, GW polarizations, parametrized tests of GR.
+  Binary black hole populations, hierarchical triples, supermassive black holes, AGN disks, globular clusters, and gas accretion.
+- {% include research_interest_icon.html name="gravity" %} **Gravity and black holes**<br>
+  Modified gravity, massive scalar fields, GW polarizations, parametrized tests of GR, and cosmological coupling.
 
 </div>
 
@@ -183,6 +184,6 @@ If you’d like to talk about gravitational waves, physics, collaboration, or ju
   \[\sum_{n=1}^{\infty}\frac{1}{n}=1+\frac{1}{2}+\frac{1}{3}+\frac{1}{4}+\frac{1}{5}+\cdots=\infty\]
   <p>Smaller terms. Bigger sums.</p>
 </div>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
 </div>

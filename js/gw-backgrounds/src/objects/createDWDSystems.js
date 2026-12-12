@@ -31,12 +31,13 @@ export async function createDWDSystems(model,v,load){
   geometry.setAttribute('aTemperature',new THREE.BufferAttribute(temperatures,1));
   geometry.setAttribute('aContrast',new THREE.BufferAttribute(contrasts,1));
   const material=new THREE.ShaderMaterial({vertexShader,fragmentShader,transparent:true,depthWrite:false,
-    uniforms:{uPixelRatio:{value:1},uCold:{value:new THREE.Vector3(...v.whiteDwarfColdColor)},
+    uniforms:{uFocus:{value:new THREE.Vector3(-1,0,-1)},uPixelRatio:{value:1},uCold:{value:new THREE.Vector3(...v.whiteDwarfColdColor)},
       uWarm:{value:new THREE.Vector3(...v.whiteDwarfWarmColor)},uCoreFalloff:{value:v.whiteDwarfCoreFalloff},uHaloFalloff:{value:v.whiteDwarfHaloFalloff},
       uCoreStrength:{value:v.whiteDwarfCoreStrength},uHaloStrength:{value:v.whiteDwarfHaloStrength},
       uOutlineRadius:{value:v.whiteDwarfOutlineRadius},uOutlineWidth:{value:v.whiteDwarfOutlineWidth}}});
   const points=new THREE.Points(geometry,material);points.name=model.parameters.numVisibleSystems+' fixed-barycenter DWD pairs';points.renderOrder=3;points.frustumCulled=false;
   return {points,displayScales:Object.freeze(displayScales),update(state,bases){
+    material.uniforms.uFocus.value.set(state.focus?.id??-1,state.focus?.weight??0,state.focus?.previous??-1);
     state.systems.slice(0,model.parameters.numVisibleSystems).forEach(({source,positions:local},j)=>local.forEach(([x,y],k)=>{
       const base=(2*j+k)*3;
       for(let axis=0;axis<3;axis++)positions[base+axis]=source.center[axis]+displayScales[j]*(bases[j].u.getComponent(axis)*x+bases[j].v.getComponent(axis)*y);

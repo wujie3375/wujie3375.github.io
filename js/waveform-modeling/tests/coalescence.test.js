@@ -60,6 +60,18 @@ test('Merger peak coincides with completed source coalescence and the strain max
   const atPeak=objects.final.scale.toArray();updateBinarySystem(objects,model.state(p.mergerPeak-1e-5),p,v);
   objects.final.scale.toArray().forEach((q,i)=>near(q,atPeak[i],0.001));
 });
+test('The merged shadow tracks the stellar lenses and the live strain through contact and ringdown',async()=>{
+  const objects=await createBinarySystem(v,appearance,model,shaderLoader);
+  const u=objects.shadow.material.uniforms;
+  assert.equal(u.uLenses,objects.stars.material.uniforms.uLenses);
+  for(const t of [p.inspiralEnd,p.blendStart,(p.blendStart+p.mergerPeak)/2,p.mergerPeak,p.mergerPeak+.2,p.signalEnd]){
+    const state=model.state(t);
+    updateBinarySystem(objects,state,p,v);
+    near(u.uBlend.value,state.blend);
+    near(u.uStretch.value,objects.bodies[0].scale.x);
+    near(u.uDistortion.value,state.blend*v.ringdownDistortion*state.signal.strain);
+  }
+});
 test('Ringdown decays, settles in frequency, and the cycle reset is hidden',()=>{
   let amplitude=1;
   for(let t=p.mergerPeak;t<=p.signalEnd;t+=0.01){
@@ -71,15 +83,21 @@ test('Ringdown decays, settles in frequency, and the cycle reset is hidden',()=>
   near(model.state(p.cycleSeconds-0.001).opacity,0);near(model.state(p.cycleSeconds).opacity,0);
   assert.ok(model.state(0.1).opacity>0&&model.state(0.1).opacity<1);
 });
-test('Only one path is stroked, and nothing beyond the draw progress is plotted',()=>{
+test('Dim full guide persists; illuminated trace and pen share the current strain',()=>{
   const points=[];let strokes=0;
   const context={setTransform(){},clearRect(){},beginPath(){points.length=0;},moveTo(x,y){points.push([x,y]);},lineTo(x,y){points.push([x,y]);},stroke(){strokes++;}};
   const canvas={getContext:()=>context};const waveform=createWaveform(canvas,model,v);waveform.resize(700,370,1);
-  waveform.draw(model.state(0));assert.equal(strokes,0);
-  const state=model.state(3);waveform.draw(state);assert.equal(strokes,1);
-  near(points.at(-1)[0],700*(v.waveformLeft+(v.waveformRight-v.waveformLeft)*state.reveal));
-  assert.ok(points.every(([x])=>x<=points.at(-1)[0]));
-  waveform.draw(model.state(p.signalEnd));assert.equal(strokes,2);near(points.at(-1)[0],700*v.waveformRight);
+  let pen;
+  context.arc=(x,y)=>{pen=[x,y];};context.fill=()=>{};
+  waveform.draw(model.state(0));assert.equal(strokes,1);
+  near(points.at(-1)[0],700*v.waveformRight);
+  const state=model.state(3);waveform.draw(state);assert.equal(strokes,3);
+  near(pen[0],700*(v.waveformLeft+(v.waveformRight-v.waveformLeft)*state.reveal));
+  near(pen[1],370*(v.waveformCenterY-state.signal.strain*v.waveformHeight/2));
+  assert.ok(v.guideOpacity>=.1&&v.guideOpacity<=.15);
+  pen=null;
+  waveform.draw(model.state(p.signalEnd));assert.equal(strokes,5);assert.equal(pen,null);
+  near(points.at(-1)[0],700*v.waveformRight);
 });
 test('Invalid editable configurations fail clearly',()=>{
   assert.throws(()=>createCoalescenceModel({...p,mergerPeak:3}),RangeError);
@@ -174,17 +192,47 @@ test('Merger silhouettes stretch gently; remnant oscillation follows the chirp a
   updateBinarySystem(objects,model.state(p.signalEnd),p,v);
   near(objects.final.scale.x,objects.final.scale.y,0.0001);
 });
-test('CBC stars remain fixed and unanimated through inspiral, merger and ringdown',async()=>{
+test('Lens positions follow the projected binary and blend into the centered remnant without moving the star catalog',async()=>{
   const objects=await createBinarySystem(v,appearance,model,shaderLoader);
   const camera=new THREE.OrthographicCamera(-3.74,3.74,2.18,-3.42,0.1,80);camera.position.set(...v.cameraPosition);
   objects.layoutStars(camera);
   const before=Array.from(objects.stars.geometry.attributes.position.array),opacity=objects.stars.material.opacity;
+  const uniforms=objects.stars.material.uniforms;
+  assert.equal(objects.stars.geometry.drawRange.count,v.starCount);
+  const sizes=objects.stars.geometry.attributes.aAppearance.array;
+  assert.equal(sizes.filter((n,i)=>i%2===0&&n>2).length,v.flareCount);
+  assert.ok(v.pushIn>=.03&&v.pushIn<=.05);
   for(let time=0;time<p.cycleSeconds;time+=0.15){
-    updateBinarySystem(objects,model.state(time),p,v);
+    const state=model.state(time);
+    updateBinarySystem(objects,state,p,v);
+    objects.updateLenses(state,1.04);
+    const [first,second,final]=uniforms.uLenses.value;
+    near(first.x,state.positions[0][0]);near(second.x,state.positions[1][0]);
+    near(first.y,state.positions[0][1]*v.cameraPosition[2]/Math.hypot(...v.cameraPosition));
+    near(first.w+final.w,state.opacity);near(first.w,second.w);
+    near(final.w,state.blend*state.opacity);near(final.x,0);near(final.y,0);
     assert.deepEqual(Array.from(objects.stars.geometry.attributes.position.array),before);
     near(objects.stars.material.opacity,opacity);
   }
   assert.equal(objects.stars.userData.staticBackground,true);
+});
+test('Star ripples follow visible GW crests and the merger pulse, then clear on loop restart',async()=>{
+  const objects=await createBinarySystem(v,appearance,model,shaderLoader);
+  const {uFronts,uFrontCount}=objects.stars.material.uniforms;
+  for(const time of [1.1,6.3,p.mergerPeak,10.4,12,0]){
+    const state=model.state(time);
+    updateBinarySystem(objects,state,p,v);
+    objects.updateLenses(state,1);
+    const shells=[...objects.radiation.group.children,objects.ripple]
+      .filter(s=>s.visible&&s.material.uniforms.uAlpha.value>0);
+    assert.equal(uFrontCount.value,shells.length);
+    if(time===0)assert.equal(uFrontCount.value,0);
+    if(time===p.mergerPeak)assert.ok(shells.includes(objects.ripple));
+    shells.forEach((s,i)=>{
+      near(uFronts.value[i].x,s.scale.x*v.gwFrontPeak);
+      near(uFronts.value[i].y**2,s.material.uniforms.uAlpha.value);
+    });
+  }
 });
 test('Continuous inspiral radiation emits once per waveform cycle, starts at zero, and leaves no long gaps',()=>{
   const manager=new GWEmissionManager(p,v,createGWSource(model,p,v),0);

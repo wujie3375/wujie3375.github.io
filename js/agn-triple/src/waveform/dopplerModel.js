@@ -32,6 +32,24 @@ export function createDopplerModel(p,v){
     phases[j]=phases[j-1]+TAU*dt*(observedF[j-1]+4*frequency((a+b)/2).observed+observedF[j])/6;
   }
   const phaseAdvance=phases[count]-phases[0];
+  // 一个周期的正交分量：跨圈时只需旋转一次相位，不为每个横坐标重建信号对象。
+  const cosines=new Float64Array(count+1),sines=new Float64Array(count+1);
+  for(let i=0;i<=count;i++){
+    const amplitude=v.waveformAmplitude*(sourceF[i]/baseFrequency)**(2/3);
+    cosines[i]=amplitude*Math.cos(phases[i]);sines[i]=amplitude*Math.sin(phases[i]);
+  }
+  function sampleHistory(time,output){
+    const step=v.waveformVisibleWindow/(output.length-1);
+    let lastCycle,co,si;
+    for(let j=0;j<output.length;j++){
+      const t=time-step*j,cycle=Math.floor(t/v.totalDuration);
+      if(cycle!==lastCycle){
+        co=Math.cos(cycle*phaseAdvance);si=Math.sin(cycle*phaseAdvance);lastCycle=cycle;
+      }
+      const u=(t-cycle*v.totalDuration)/dt,i=Math.min(count-1,Math.floor(u)),f=u-i;
+      output[j]=co*(cosines[i]*(1-f)+cosines[i+1]*f)-si*(sines[i]*(1-f)+sines[i+1]*f);
+    }
+  }
   function evaluate(seconds){
     if(!Number.isFinite(seconds))throw new RangeError('Doppler time must be finite');
     const cycle=Math.floor(seconds/v.totalDuration),t=seconds-cycle*v.totalDuration,index=t/dt,lo=Math.min(count-1,Math.floor(index)),x=index-lo;
@@ -42,7 +60,7 @@ export function createDopplerModel(p,v){
     return {time:seconds,phase,amplitude,strain:amplitude*Math.cos(phase),source,beta,vLOS:beta*v.lightSpeedAUPerYear,
       physicalObserved:source*(1+beta),observed:source*(1+dopplerVisualBoost*beta)};
   }
-  return {N,dopplerVisualBoost,maxBeta,baseFrequency,frequency,evaluate,state(seconds){
+  return {N,dopplerVisualBoost,maxBeta,baseFrequency,frequency,evaluate,sampleHistory,state(seconds){
     const t=((seconds%v.totalDuration)+v.totalDuration)%v.totalDuration;
     return {t,displayTime:seconds,signal:evaluate(seconds),reveal:1,opacity:1};
   }};

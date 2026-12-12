@@ -4,6 +4,7 @@ import {createScene} from './scene/createScene.js';
 import {updateSystem} from './animation/updateSystem.js';
 import {updateCamera} from './camera/cameraMotion.js';
 import {renderPixelRatio} from './scene/renderSize.js';
+import {createFrameClock} from './scene/frameClock.js';
 import {createDopplerModel} from './waveform/dopplerModel.js';
 import {createDopplerWaveform} from './waveform/createDopplerWaveform.js';
 
@@ -19,8 +20,6 @@ export async function startAnimation(canvas,p=physical,v=visual) {
   const doppler=v.waveformEnabled&&signalCanvas?createDopplerModel(p,v):null;
   const waveform=doppler?createDopplerWaveform(signalCanvas,doppler,v):null;
   let elapsed=0,last=0,frame=0,visible=true,renderedFrames=0,activeRealSeconds=0;
-  const frameTimes=new Float64Array(600);
-  let sampleCursor=0,sampleCount=0;
   const billboards=[];
   objects.scene.traverse(object=>{if(object.userData.billboard)billboards.push(object);});
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -47,10 +46,6 @@ export async function startAnimation(canvas,p=physical,v=visual) {
       canvas.dataset.gwPhase=objects.gw.phase.toFixed(6);
       canvas.dataset.gwFronts=JSON.stringify(objects.gw.fronts.map(({event,radius})=>
         ({id:event.index,t:event.emitTime,origin:event.origin,radius})));
-      if(sampleCount>30){
-        const sorted=Array.from(frameTimes.slice(0,sampleCount)).sort((a,b)=>a-b);
-        canvas.dataset.p95FrameMs=(sorted[Math.floor((sampleCount-1)*0.95)]*1000).toFixed(2);
-      }
     }
   }
   function resize(){
@@ -65,18 +60,18 @@ export async function startAnimation(canvas,p=physical,v=visual) {
     camera.top=centerY+halfHeight;camera.bottom=centerY-halfHeight;
     objects.layoutStars(camera.right,halfHeight);
     waveform?.resize(width,height,renderer.getPixelRatio());
-    objects.updateStars(camera,renderer.getPixelRatio());
+    objects.updateStars(camera,renderer.getPixelRatio(),width);
     camera.updateProjectionMatrix();draw();
   }
+  const frameDue=createFrameClock(matchMedia('(pointer:coarse), (max-width: 600px)').matches);
   function tick(timestamp){
     frame=0;
     if(!visible||document.hidden||reduced.matches) return;
+    if(!frameDue(timestamp,!last)){frame=requestAnimationFrame(tick);return;}
     // 统一播放时钟，各轨道独立映射演示时间；恢复时重置 last，长卡顿最多推进 0.1 秒。
     if(last){
       const dt=(timestamp-last)/1000;
       activeRealSeconds+=dt;elapsed+=Math.min(dt,0.1);
-      frameTimes[sampleCursor]=dt;sampleCursor=(sampleCursor+1)%frameTimes.length;
-      sampleCount=Math.min(sampleCount+1,frameTimes.length);
     }
     last=timestamp;draw();frame=requestAnimationFrame(tick);
   }
@@ -97,6 +92,7 @@ export async function startAnimation(canvas,p=physical,v=visual) {
     const geometries=new Set(),materials=new Set();
     objects.scene.traverse(object=>{if(object.geometry)geometries.add(object.geometry);
       (Array.isArray(object.material)?object.material:[object.material]).forEach(material=>{if(material)materials.add(material);});});
+    objects.disk.dispose();
     geometries.forEach(geometry=>geometry.dispose());materials.forEach(material=>material.dispose());renderer.dispose();
   }};
 }

@@ -1,3 +1,5 @@
+import {mainLineWidth} from './waveformStyle.js';
+
 // 物理单位：AU、太阳质量、年。G = 4π² AU³/(M☉ yr²)。角度为弧度。
 const radians = degrees => degrees * Math.PI / 180;
 const aInner = 0.8 * 0.8 ** (2 / 3); // 固定质量：物理周期缩短 20%，不是篡改角速度。
@@ -31,40 +33,21 @@ export const visual = Object.freeze({
   canvasWidth: 960,canvasHeight: 720,aspectRatio: 4 / 3,renderScale: 1,
   maxRenderPixels: 1280 * 960,
   centralShadowRadius: 0.82, // 本轮再增大约 18.3%，补偿窄屏扩盘后的构图缩放；不改变质量。
-  smallBlackHoleRadius: 0.074,
-  diskInnerRadius: 0.97, // 随中央剪影扩大，保留亮盘与黑洞边缘的间隙。
+  smallBlackHoleRadius: 0.0814,
+  // 保持原始盘面几何；颜色、亮度和流纹只在材质中调整。
+  diskInnerRadius: 0.97,
   diskOuterRadius: 4.8,
   diskThickness: 0.035,
-  diskBrightness: 1.58,
-  diskRadialPower: 1.30,
-  diskCoreBoost: 0.45,
-  diskCoreWidth: 0.68,
-  diskEdgeFadeStart: 0.70,
-  diskEmissionFloor: 0.45,
-  diskEmissionRadial: 1.05,
-  diskAlphaFloor: 0.54,
-  diskAlphaRadial: 0.40,
-  diskInnerColor: [3.20, 2.65, 1.65], // 线性 HDR RGB；暖白金亮核，不重复手动 gamma 转换。
-  diskMiddleColor: [2.10, 1.05, 0.28],
-  diskOuterColor: [0.68, 0.26, 0.055],
-  diskLayerOpacities: [0.22, 0.85, 0.20],
-  diskAzimuthalVariationStrength: 0.34,
-  diskAzimuthalColorStrength: 0.045,
-  diskAzimuthalAlphaStrength: 0.10,
-  diskAzimuthalVariationScale: 1.80,
-  diskAzimuthalSecondaryWeight: 0.42, // 两个低阶角向分量形成柔和弧带，不添加颗粒或高频噪声。
-  diskFlowArcStrength: 0.62,diskFlowArcRadialStart: 0.06,diskFlowArcRadialEnd: 0.68,
-  diskFlowArcSharpness: 2.0,diskFlowAlphaStrength: 0.32, // 暖白亮核经色调映射后容易压平对比；软弧带同步轻调透明度。
-  diskRotationMin: 0.38,diskRotationMax: 1.0,
-  diskLoopBlendSeconds: 1.2,
-  diskRotationSpeed: 1.38, // 仅平滑切向纹理推进；三薄层更相干，避免把亮带混成均匀泛光。
+  diskLayerOpacities: [0.14, 1, 0.12],
   diskLayerSpeeds: [0.94, 1.0, 1.06],
-  diskLayerPhases: [0.0, 0.15, 0.30],
-  diskShearPower: 1.15,
-  diskSpiralArms: 2,
+  diskBrightness: 2.42,
+  diskTint: [2.15, 0.85, 0.43],
+  diskStreamContrast: 1.48,
+  diskAngularSpeed: 0.336, // rad/s，保留原主层平均转速（0.30 × 1.12）。
   exposure: 0.92,
   maxPixelRatio: 1.75,
   starCount: 42,
+  flareStars:[3,23,27,38],
   starSize: 2.35, // CSS 像素；固定大小，无时间噪声或闪烁。
   starOpacity: 0.60,
   starSizeVariation: [0.80,1.25],starBrightnessVariation: [0.75,1.15],
@@ -77,10 +60,11 @@ export const visual = Object.freeze({
   starMaxAttempts: 4000,
   backgroundColor: 0x0b111b,
   binaryOverlayRenderOrder: 2, // 小黑洞示意剪影及轮廓在透明盘层后绘制；仍保留中央黑洞深度遮挡。
-  smallHaloColor: [0.64, 0.77, 0.88],
-  smallHaloStrength: 0.72,
+  smallHaloColor: [0.28, 0.66, 1.0],
+  smallHaloStrength: 0.87,
   smallHaloSize: 2.8,
-  smallHaloWidth: 0.065,
+  smallHaloWidth: 0.080,
+  smallRimContrast:0.58,
   centralHaloColor: [0.64, 0.73, 0.82],
   centralHaloStrength: 0.84,
   centralHaloSize: 2.8,
@@ -111,11 +95,11 @@ export const visual = Object.freeze({
   gwFadeEnd: 2.5,
   gwFadeInRadius: 0.12,
   gwAttenuation: 0.5,
-  gwColor: [0.62, 0.74, 0.86],
-  gwAlpha: 0.48,
-  gwGlowStrength: 1.12,
-  gwVolumeStrength: 0.44,
-  gwFrontStrength: 1.15,gwFrontPeak: 0.84,gwFrontWidth: 0.082,gwFrontVariation: 0.10,
+  gwColor: [0.25, 0.62, 1.0],
+  gwAlpha: 0.52,
+  gwGlowStrength: 0.94,
+  gwVolumeStrength: 0.19,
+  gwFrontStrength: 1.20,gwFrontPeak: 0.84,gwFrontWidth: 0.069,gwFrontVariation: 0.10,
   gwThickness: 0.28, // 宽缓体积密度；不再绘制 Fresnel 硬边和大圆经线。
   gwShellPeak: 0.48,gwEdgeFadeStart: 0.68,
   gwDirectionalStrength: 0.08,
@@ -125,8 +109,10 @@ export const visual = Object.freeze({
   gwRenderOrder: 1,
   gwPhaseRootIterations: 32,
   waveformEnabled: true,waveformLeft: 0.06,waveformRight: 0.95,waveformCenterY: 0.84,waveformHeight: 0.18,
-  waveformColor: '#f1cf8d',waveformLineWidth: 1.6,waveformGlowBlur: 3,waveformSamples: 2304,waveformPhaseSamples: 4096,
-  waveformVisibleWindow: 18, // 左端为当前时刻，右端为历史；新信号从左进入并向右滚动。
+  waveformColor: '#f1cf8d',waveformLineWidth: mainLineWidth,waveformGlowColor: '#d6e0f5',waveformSamples: 2304,waveformPhaseSamples: 4096,
+  approachingColor:'#97d7ff',recedingColor:'#ff915b',dopplerColorStops:48,
+  waveformVisibleWindow: outerPlaybackPeriod, // 左端为当前时刻，右端为一圈前的历史。
+  penRadius:2.45,
   waveformAmplitude: 0.80,waveformPhase0: 0,intrinsicChirpRate: 0, // 早期准单频近似；默认严格跟随现有内轨道，不引入不自洽的轨道反作用。
   lightSpeedAUPerYear: 299792458*31557600/149597870700,
   observerDirection: null, // null 时沿 cameraPosition 的远场方向；正 v_los 表示朝向观察者。

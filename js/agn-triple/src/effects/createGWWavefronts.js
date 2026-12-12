@@ -2,7 +2,8 @@ import * as THREE from '../../../vendor/three/three.module.js';
 import {GWEmissionManager} from './GWEmissionManager.js';
 import {loadShader as readShader} from '../../../shader-loader.js';
 
-const loadShader=name=>readShader('agn-triple',name);
+const revision=new URL(import.meta.url).searchParams.get('v');
+const loadShader=name=>readShader('agn-triple',name,revision);
 export async function createGWWavefronts(p,v,shaderLoader=loadShader,sourceSampler,emissionStart=-Infinity) {
   const group=new THREE.Group();group.name='GW historical world-space fronts';
   const manager=new GWEmissionManager(p,v,sourceSampler,emissionStart);

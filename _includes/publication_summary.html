@@ -30,8 +30,8 @@
           <span aria-hidden="true">{{ year.name }}</span>
           <span class="pub-summary__dots" aria-hidden="true">
             {%- for paper in year.items -%}<i class="pub-dot{% if forloop.index > first %} pub-dot--open{% endif %}"></i>{%- endfor -%}
-            <b>{{ year.items.size }}</b>
           </span>
+          <b aria-hidden="true">{{ year.items.size }}</b>
         </div>
       {% endfor %}
         </div>

@@ -1,74 +1,41 @@
-uniform float uInner;
-uniform float uOuter;
-uniform float uTime;
-uniform float uLoopDuration;
-uniform float uLoopBlend;
-uniform float uAzimuthalStrength;
-uniform float uAzimuthalColorStrength;
-uniform float uAzimuthalAlphaStrength;
-uniform float uAzimuthalScale;
-uniform float uAzimuthalSecondaryWeight;
-uniform float uFlowArcStrength;
-uniform float uFlowArcSharpness;
-uniform float uFlowAlphaStrength;
-uniform float uFlowArcRadialStart;
-uniform float uFlowArcRadialEnd;
-uniform float uRotationMin;
-uniform float uRotationMax;
-uniform float uLayerPhase;
-uniform float uCoreBoost;
-uniform float uCoreWidth;
-uniform float uBrightness;
-uniform float uShearPower;
-uniform float uSpiralArms;
-uniform float uOpacity;
-uniform float uRadialPower;
-uniform float uEdgeFadeStart;
-uniform float uEmissionFloor;
-uniform float uEmissionRadial;
-uniform float uAlphaFloor;
-uniform float uAlphaRadial;
-uniform vec3 uInnerColor;
-uniform vec3 uMiddleColor;
-uniform vec3 uOuterColor;
+uniform sampler2D uGrain;
+uniform float uPhase,uInner,uOuter,uOpacity;
+uniform float uBrightness,uStreamContrast;
+uniform vec3 uTint;
 varying vec3 vDiskPosition;
-varying vec3 vWorldPosition;
 
-vec3 diskFlow(float r,float theta,float time){
-  float omega=clamp(pow(max(r/uInner,1.0),-uShearPower),uRotationMin,uRotationMax);
-  float shear=theta-time*omega;
-  float broad=(1.0-uAzimuthalSecondaryWeight)*cos(shear+uAzimuthalScale*log(max(r/uInner,1.0))+0.20*uLayerPhase)
-    +uAzimuthalSecondaryWeight*cos(2.0*shear-0.60*uAzimuthalScale*log(max(r/uInner,1.0))+0.20*uLayerPhase);
-  // 两条连续、低频的软弧带：半径相关的角向相位随时间推进，不使用离散亮点或贴图平移。
-  float radialPosition=clamp((r-uInner)/(uOuter-uInner),0.0,1.0);
-  float arcWindow=smoothstep(0.0,uFlowArcRadialStart,radialPosition)*
-    (1.0-smoothstep(uFlowArcRadialEnd,1.0,radialPosition));
-  float arc=pow(0.5*(1.0+cos(uSpiralArms*(shear+uAzimuthalScale*log(max(r/uInner,1.0)))+uLayerPhase)),uFlowArcSharpness)*arcWindow;
-  // B0(r) × (1 + epsilon F)：连续亮带为非负，不生成深褐色暗斑；不再使用随机噪声。
-  return vec3(1.0+uAzimuthalStrength*broad+uFlowArcStrength*arc,broad,1.0+uFlowAlphaStrength*(arc-0.5*arcWindow));
+float grain(vec2 p) { return texture2D(uGrain,p/256.).r-.5; }
+mat2 turn(float a) { return mat2(cos(a),sin(a),-sin(a),cos(a)); }
+
+// 取 404 中气体自身的亮度结构；直接使用盘面坐标，不追迹光线或叠加二次像。
+float gas(float r,vec2 az) {
+  float twist=.22*r+.85*sin(2.*pow(7./r,1.5));
+  vec2 orbit=turn(uPhase+twist)*az;
+  float broad=grain(orbit*3.+vec2(.85*r,0.));
+  // 原俯角下的盘面较宽，用更细的径向采样保持 404 流纹的视觉宽度。
+  float a=r+.14*broad+.022*grain(orbit*18.+r);
+  float streams=grain(orbit*5.+vec2(0.,7.6*a))
+           +.62*grain(orbit*11.+vec2(0.,15.*a))
+           +.28*grain(orbit*21.+vec2(0.,28.*a));
+  return exp(.54*broad+uStreamContrast*streams);
 }
+
 void main() {
-  float r=length(vDiskPosition.xy);
-  float innerFade=smoothstep(uInner*0.95,uInner*1.17,r);
-  float outerFade=1.0-smoothstep(uOuter*uEdgeFadeStart,uOuter,r);
-  float mask=innerFade*outerFade;
-  if(mask<0.002) discard;
-  float theta=atan(vDiskPosition.y,vDiskPosition.x);
-  float radial=pow(uInner/max(r,uInner),uRadialPower);
-  // 连续低频扰动与差分旋转；没有离散亮斑或散布的黄色粒子。
-  // 低频方位角结构差分流动；末段交叉淡化到下一周期，避免循环时贴图跳变。
-  float blend=smoothstep(uLoopDuration-uLoopBlend,uLoopDuration,uTime);
-  vec3 flow=mix(diskFlow(r,theta,uTime),diskFlow(r,theta,uTime-uLoopDuration),blend);
-  vec3 color=mix(uOuterColor,uMiddleColor,smoothstep(0.05,0.55,radial));
-  color=mix(color,uInnerColor,smoothstep(0.60,1.0,radial));
-  vec3 sight=normalize(cameraPosition-vWorldPosition);
-  vec3 tangent=vec3(-sin(theta),cos(theta),0.0);
-  float gentleAsymmetry=1.0+0.12*dot(tangent,sight);
-  float core=(r-uInner)/uCoreWidth;
-  color*=vec3(1.0,1.0-0.25*uAzimuthalColorStrength*flow.y,1.0-uAzimuthalColorStrength*flow.y);
-  color*=uBrightness*flow.x*gentleAsymmetry*(uEmissionFloor+uEmissionRadial*radial)*(1.0+uCoreBoost*exp(-core*core));
-  float alpha=clamp(mask*uOpacity*(uAlphaFloor+uAlphaRadial*radial)*(1.0+uAzimuthalAlphaStrength*flow.y)*flow.z,0.0,0.94);
-  gl_FragColor=vec4(color,alpha);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
+  vec2 pos=vDiskPosition.xy;
+  float radius=length(pos);
+  if(radius<=uInner||radius>=uOuter) discard;
+  vec3 view=normalize(cameraPosition);
+  vec2 front=normalize(view.xy);
+  vec2 az=vec2(dot(pos,vec2(-front.y,front.x)),dot(pos,front))/radius;
+  float r=mix(6.,21.,(radius-uInner)/(uOuter-uInner));
+  float flow=gas(r,az);
+
+  float edge=smoothstep(6.,7.1,r)*(1.-smoothstep(13.,21.,r));
+  float shift=sqrt(1.-3./r)/(1.+az.x*length(view.xy)*1.12/sqrt(r));
+  float light=uBrightness*edge*pow(7./r,2.35)*pow(shift,3.4)*flow;
+  vec3 rgb=1.-exp(-light*uTint);
+  rgb+=vec3(1.,.43,.19)*.055*exp(-.11*(r-6.)*(r-6.))*smoothstep(6.,6.7,r)*(1.-.56*az.x);
+  // 预乘颜色和透明度一起缩放，避免外层叠加时把暗部洗白。
+  float alpha=max(smoothstep(0.,.7,rgb.r),rgb.r);
+  gl_FragColor=uOpacity*min(vec4(rgb,alpha),vec4(1.));
 }

@@ -7,6 +7,7 @@ import {TAU,rotateOrbit} from '../src/physics/kepler.js';
 import {playbackState,renderState} from '../src/animation/systemState.js';
 import {sampleGWSource,GWEmissionManager,maximumDisplayedSourceSpeed,maximumWavefrontMetricSpeed,wavefrontMetricDistance} from '../src/effects/GWEmissionManager.js';
 import {createGWWavefronts} from '../src/effects/createGWWavefronts.js';
+import {createAccretionDisk} from '../src/objects/createAccretionDisk.js';
 const near=(a,b,tol=1e-8)=>assert.ok(Math.abs(a-b)<tol,`${a} != ${b}`);
 const distance=(a,b)=>Math.hypot(...a.map((q,i)=>q-b[i]));
 
@@ -122,20 +123,41 @@ test('Visible fronts are nested, never converge; historical-center offsets creat
   assert.throws(()=>new GWEmissionManager(p,{...v,gwVisualSpeed:maxSpeed/v.gwFrontPeak*0.9}),RangeError);
 });
 
-test('Embedded visibility boost keeps sparse soft fronts and smooth positive disk modulation',async()=>{
+test('Embedded visibility boost keeps sparse soft fronts',()=>{
   assert.equal(v.gwMaxVisibleFronts,3);assert.equal(v.gwVisualSpeed,2.2);
   assert.equal(v.gwFrontPeak,0.84);assert.equal(v.gwPlanarProjection,true);
   assert.ok(v.gwAlpha>0.34&&v.gwFrontWidth>0.065&&v.gwGlowStrength>0.85);
-  assert.ok(v.diskRotationSpeed>0.46&&v.diskRotationMin<v.diskRotationMax);
-  assert.ok(1-v.diskAzimuthalVariationStrength>=0.65);
-  assert.ok(1+v.diskAzimuthalVariationStrength+v.diskFlowArcStrength<2);
-  assert.ok(v.diskRotationSpeed>0.78);
-  assert.ok(v.diskFlowArcRadialStart>0&&v.diskFlowArcRadialStart<v.diskFlowArcRadialEnd&&v.diskFlowArcRadialEnd<1);
-  const shader=await readFile(new URL('../src/shaders/accretionDisk.frag',import.meta.url),'utf8');
-  assert.ok(!shader.includes('noise(')&&!shader.includes('fbm('));
-  const objects=await readFile(new URL('../src/objects/createAccretionDisk.js',import.meta.url),'utf8');
-  assert.ok(v.diskFlowArcSharpness>1&&v.diskFlowArcSharpness<=3&&v.diskFlowAlphaStrength<0.4);
-  for(const name of ['uAzimuthalSecondaryWeight','uFlowArcStrength','uFlowArcRadialStart','uFlowArcRadialEnd','uFlowArcSharpness','uFlowAlphaStrength']){
-    assert.ok(shader.includes('uniform float '+name));assert.ok(objects.includes(name+':{value:v.'));
+});
+
+test('Material changes preserve the original three horizontal disk layers and framing',async()=>{
+  const disk=await createAccretionDisk(v,name=>readFile(new URL('../src/shaders/'+name,import.meta.url),'utf8'));
+  assert.deepEqual(v.cameraPosition,[3.2,-7.2,4.2]);
+  assert.deepEqual([v.diskInnerRadius,v.diskOuterRadius],[0.97,4.8]);
+  assert.equal(disk.group.children.length,3);
+  disk.group.updateMatrixWorld();
+  for(const [i,mesh] of disk.group.children.entries()){
+    assert.ok(mesh.matrixWorld.equals(new THREE.Matrix4().makeTranslation(0,0,(i-1)*0.035)));
+    assert.equal(mesh.geometry.type,'PlaneGeometry');
+    assert.ok(mesh.material.premultipliedAlpha);
   }
+  const material=disk.group.children[1].material;
+  assert.deepEqual(material.uniforms.uTint.value.toArray(),[2.15,0.85,0.43]);
+  assert.equal(material.uniforms.uGrain.value.image.data.length,256*256);
+  disk.dispose();
+});
+
+test('Disk layers advance uniformly across orbit restarts and full turns',async()=>{
+  const disk=await createAccretionDisk(v,name=>readFile(new URL('../src/shaders/'+name,import.meta.url),'utf8'));
+  const dt=1/30;
+  for(const [i,mesh] of disk.group.children.entries()){
+    const speed=v.diskAngularSpeed*v.diskLayerSpeeds[i];
+    const phase=mesh.material.uniforms.uPhase;
+    for(const t of [dt,v.totalDuration-0.6,v.totalDuration,TAU/speed,3*v.totalDuration]){
+      disk.update(t-dt/2);
+      const before=phase.value;
+      disk.update(t+dt/2);
+      near((phase.value-before+TAU)%TAU,speed*dt);
+    }
+  }
+  disk.dispose();
 });

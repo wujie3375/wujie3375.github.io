@@ -2,7 +2,7 @@
 layout: page
 permalink: /research
 title: Research
-description: Research on moving sources, waveform modeling, tests of gravity, and gravitational-wave backgrounds.
+description: Research on moving sources, signal modeling and inference, gravity and black holes, and gravitational-wave backgrounds.
 ---
 
 {% assign research_styles = site.static_files | where: 'path', '/assets/css/research.css' | first %}
@@ -39,16 +39,16 @@ A binary’s gravitational-wave signal can reveal not only its internal dynamics
   animation="moving-sources"
 %}
 
-<!-- Waveform Modeling -->
-{% capture waveform_modeling_description %}
-Reliable gravitational-wave astronomy requires waveform models that are both accurate and practical to compute. My work examines Newtonian and post-Newtonian approximations and combines physical modeling with machine learning for rapid waveform generation. Recent collaborative work develops a unified framework for binary black holes, binary neutron stars, and neutron star–black hole binaries. Related studies investigate signal identification, including gravitational waves lensed by dark matter halos.
+<!-- Signals and Inference: retain the original anchor and animation. -->
+{% capture signals_description %}
+I compare Newtonian and post-Newtonian approximations to understand when simpler waveforms can reliably describe a binary’s inspiral. With collaborators, I use machine learning to generate compact-binary waveforms and identify signals lensed by dark matter halos. We also study whether a network of detectors can distinguish the imprint of <i>g</i>-mode resonances in eccentric neutron star binaries.
 {% endcapture %}
 
 {% include research_card.html
   id="waveform-modeling"
-  title="Waveform Modeling"
-  question="How can we generate and identify gravitational-wave signals accurately and efficiently?"
-  description=waveform_modeling_description
+  title="Signals and Inference"
+  question="How can we model astrophysical signals and use them to distinguish between physical scenarios?"
+  description=signals_description
   animation="waveform-modeling"
 %}
 
@@ -73,7 +73,7 @@ Many weak sources overlap in gravitational-wave data, while correlated detector 
 {% include research_card.html
   id="gw-backgrounds"
   title="GW Backgrounds"
-  question="How can we distinguish gravitational-wave backgrounds from foregrounds and correlated noise?"
+  question="How can we disentangle overlapping signals, stochastic backgrounds, and correlated noise?"
   description=backgrounds_description
   animation="gw-backgrounds"
 %}
@@ -81,6 +81,19 @@ Many weak sources overlap in gravitational-wave data, while correlated detector 
 </div>
 </div>
 
+{% if jekyll.environment == 'development' %}
+{% comment %}本地预览：动态导入不继承入口的查询参数，四个动画和共享模块统一按本次构建取版本。{% endcomment %}
+{% assign preview_revision = site.time | date: '%s%N' %}
+{% assign animation_modules = site.static_files | where_exp: 'f', 'f.path contains "/js/"' | where_exp: 'f', 'f.path contains "/src/"' | where: 'extname', '.js' %}
+<script type="importmap">
+{"imports":{
+  "/js/animation-loader.js": "/js/animation-loader.js?v={{ preview_revision }}",
+  "/js/shader-loader.js": "/js/shader-loader.js?v={{ preview_revision }}",
+{% for f in animation_modules %}  "{{ f.path }}": "{{ f.path }}?v={{ preview_revision }}"{% unless forloop.last %},{% endunless %}
+{% endfor %}}}
+</script>
+{% endif %}
+<script defer src="/js/research-viewer.js"></script>
 <!-- 有发布构建时使用压缩入口；否则保留原生源码预览。每个动画仍独立按需加载。 -->
 {% assign animation_names = 'moving-sources,waveform-modeling,modified-gravity,gw-backgrounds' | split: ',' %}
 {% for animation_name in animation_names %}
@@ -91,5 +104,6 @@ Many weak sources overlap in gravitational-wave data, while correlated detector 
     {% assign animation_path = '/js/' | append: animation_name | append: '.js' %}
     {% assign animation_script = site.static_files | where: 'path', animation_path | first %}
   {% endunless %}
-  <script type="module" src="{{ animation_path | relative_url }}?v={{ animation_script.modified_time | date: '%s' }}"></script>
+  {% assign version = animation_script.modified_time | date: '%s' %}
+  <script type="module" src="{{ animation_path | relative_url }}?v={{ preview_revision | default: version }}"></script>
 {% endfor %}

@@ -1,4 +1,4 @@
-import {mkdir,readFile,readdir,writeFile,copyFile} from 'node:fs/promises';
+import {mkdir,readFile,readdir,writeFile,copyFile,unlink} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
@@ -6,6 +6,14 @@ import {gzipSync} from 'node:zlib';
 import {jsDir} from './paths.mjs';
 
 const entries=['moving-sources','waveform-modeling','modified-gravity','gw-backgrounds'];
+
+// 仅匹配本项目 esbuild 输出的哈希分块及对应版权文件，不清空 dist。
+export function staleChunks(existing, outputs) {
+  const keep=new Set(outputs.map(file=>path.basename(file.path)));
+  return existing.filter(file=>file.isFile() &&
+    /^shared-(?:main|chunk)-[A-Z0-9]{8}\.js(?:\.LEGAL\.txt)?$/.test(file.name) &&
+    !keep.has(file.name));
+}
 
 // GLSL 原样嵌入，不做 GLSL 压缩或浮点近似；源码独立入口仍可直接 fetch 原文件。
 export function shaderModuleSource(shaders) {
@@ -48,7 +56,7 @@ export async function buildWebAnimations() {
   });
   const scratch=process.env.ANIMATION_BUILD_REPORT_DIR||'D:/GitHub/no use/animation-build-reports';
   await mkdir(outdir,{recursive:true});await mkdir(scratch,{recursive:true});
-  // 新哈希 chunk 先写，入口最后更新；不清空旧 chunk，避免已经打开的页面失去依赖。
+  // 先写依赖再更新入口，所有输出成功后才清理旧分块。
   const isEntry=file=>entries.some(name=>path.basename(file.path)===name+'.js');
   const files=[...result.outputFiles.filter(file=>!isEntry(file)),...result.outputFiles.filter(isEntry)];
   for(const file of files) {
@@ -62,6 +70,9 @@ export async function buildWebAnimations() {
     files:javascript.map(file=>({name:path.basename(file.path),bytes:file.contents.length,gzipBytes:gzipSync(file.contents).length})),
     metafile:result.metafile};
   await writeFile(path.join(scratch,'report.json'),JSON.stringify(report,null,2));
+  const stale=staleChunks(await readdir(outdir,{withFileTypes:true}),files);
+  for(const file of stale) await unlink(path.join(outdir,file.name));
+  if(stale.length) console.log(`Removed ${stale.length} obsolete animation build files.`);
   console.log(`Web animations built: ${report.javascriptFiles} JS files, ${report.rawBytes} bytes (${report.gzipBytes} gzip), ${report.shaderCount} original shaders inline.`);
   return report;
 }

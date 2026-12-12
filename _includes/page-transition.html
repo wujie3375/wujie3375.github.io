@@ -1,0 +1,8 @@
+<!-- 在外部样式表加载之前声明跨页过渡，减少动态效果时保留原生跳转。 -->
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    ::view-transition-group(*) { animation-duration: .2s; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
+  }
+</style>

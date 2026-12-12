@@ -1,10 +1,11 @@
 import * as THREE from '../../vendor/three/three.module.js';
 import {model as parameters,visual,appearance} from './config/params.js';
-import {createCoalescenceModel} from './animation/coalescence.js';
+import {createCoalescenceModel,smooth} from './animation/coalescence.js';
 import {createBinarySystem} from './objects/createBinarySystem.js';
 import {updateBinarySystem} from './animation/updateBinarySystem.js';
 import {createWaveform} from './waveform/createWaveform.js';
 import {renderPixelRatio} from '../../agn-triple/src/scene/renderSize.js';
+import {createFrameClock} from '../../agn-triple/src/scene/frameClock.js';
 
 export async function startWaveformAnimation(source,signal,p=parameters,v=visual,a=appearance) {
   if(!source||!signal) return;
@@ -14,11 +15,16 @@ export async function startWaveformAnimation(source,signal,p=parameters,v=visual
   camera.position.set(...v.cameraPosition);camera.up.set(0,0,1);camera.lookAt(0,0,0);
   const model=createCoalescenceModel(p),objects=await createBinarySystem(v,a,model),waveform=createWaveform(signal,model,v);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let elapsed=0,last=0,frame=0,visible=true,renderedFrames=0,activeSeconds=0;
+  let elapsed=0,last=0,frame=0,visible=true,renderedFrames=0,activeSeconds=0,halfHeight=v.cameraHalfHeight;
   const parentRotation=new THREE.Quaternion();
   function draw(){
     const state=model.state(reduced.matches?p.signalEnd:elapsed);
+    camera.zoom=1+v.pushIn*smooth(state.t/p.mergerPeak)*state.opacity;
+    const offset=(v.sourceScreenY-.5)*2*halfHeight/camera.zoom;
+    camera.top=offset+halfHeight;camera.bottom=offset-halfHeight;
+    camera.updateProjectionMatrix();
     updateBinarySystem(objects,state,p,v);
+    objects.updateLenses(state,camera.zoom);
     objects.billboards.forEach(object=>{
       object.parent.getWorldQuaternion(parentRotation);
       object.quaternion.copy(parentRotation.invert()).multiply(camera.quaternion);
@@ -44,13 +50,16 @@ export async function startWaveformAnimation(source,signal,p=parameters,v=visual
     const {width,height}=source.getBoundingClientRect();if(width<=0||height<=0)return;
     const ratio=renderPixelRatio(width,height,devicePixelRatio,v);
     renderer.setPixelRatio(ratio);renderer.setSize(width,height,false);waveform.resize(width,height,ratio);
-    const aspect=width/height,halfHeight=Math.max(v.cameraHalfHeight,v.sourceHalfWidth/aspect);
+    const aspect=width/height;
+    halfHeight=Math.max(v.cameraHalfHeight,v.sourceHalfWidth/aspect);
     const centerY=(v.sourceScreenY-0.5)*2*halfHeight;
     camera.left=-halfHeight*aspect;camera.right=halfHeight*aspect;camera.top=centerY+halfHeight;camera.bottom=centerY-halfHeight;
-    camera.updateProjectionMatrix();objects.layoutStars(camera);draw();
+    camera.updateProjectionMatrix();objects.layoutStars(camera,ratio,width);draw();
   }
+  const frameDue=createFrameClock(matchMedia('(pointer:coarse), (max-width: 600px)').matches);
   function tick(timestamp){
     frame=0;if(!visible||document.hidden||reduced.matches)return;
+    if(!frameDue(timestamp,!last)){frame=requestAnimationFrame(tick);return;}
     if(last){const dt=(timestamp-last)/1000;activeSeconds+=dt;elapsed+=Math.min(dt,0.1);}
     last=timestamp;draw();frame=requestAnimationFrame(tick);
   }

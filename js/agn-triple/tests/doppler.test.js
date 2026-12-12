@@ -41,20 +41,41 @@ test('Visual boost and observer direction cannot feed back into Kepler positions
     assert.notEqual(alternate.frequency(t).observed,model.frequency(t).observed);
   }
 });
-test('One golden historical path scrolls left to right without baseline or loop reset',()=>{
+test('One historical path carries each sample’s blue/red shift without a baseline or loop reset',()=>{
   let strokes=0,points=[];
+  const colors=[];
   const ctx={setTransform(){},clearRect(){},save(){},restore(){},beginPath(){points=[];},moveTo(x,y){points.push([x,y]);},lineTo(x,y){points.push([x,y]);},stroke(){strokes++;}};
+  const tips=[];
+  let path;
+  ctx.stroke=()=>{strokes++;path=points;};
+  ctx.arc=(x,y)=>tips.push([x,y]);ctx.fill=()=>{points=path;};
+  ctx.createLinearGradient=()=>{colors.length=0;return {addColorStop(u,rgb){colors.push([u,rgb.match(/\d+/g).map(Number)]);}};};
   const canvas={getContext:()=>ctx,dataset:{}},wave=createDopplerWaveform(canvas,model,v);wave.resize(664,498,1.5);
   wave.draw(model.state(0));assert.equal(strokes,1);
   const state=model.state(8);wave.draw(state);assert.equal(strokes,2);
+  assert.equal(colors.length,v.dopplerColorStops+1);
+  for(const [u,[r,,b]] of colors){
+    const beta=model.evaluate(8-u*v.waveformVisibleWindow).beta;
+    if(beta>.8*model.maxBeta)assert.ok(b>r);
+    if(beta<-.8*model.maxBeta)assert.ok(r>b);
+  }
+  assert.ok(colors.some(([,rgb])=>rgb[2]>rgb[0])&&colors.some(([,rgb])=>rgb[2]<120));
   assert.ok(points.every(([x,y])=>x>=0&&x<=664&&y>498*0.70&&y<498));
   near(points.at(-1)[0],664*(v.waveformLeft+(v.waveformRight-v.waveformLeft)*state.reveal));
   near(points[0][1],498*v.waveformCenterY-498*v.waveformHeight/2*model.evaluate(8).strain);
   const j=1024,oldY=points[j][1],shift=8*v.waveformVisibleWindow/v.waveformSamples;
   wave.draw(model.state(8+shift));near(points[j+8][1],oldY);
   assert.equal(canvas.dataset.scrollDirection,'left-to-right');
-  assert.ok(v.waveformVisibleWindow>v.totalDuration);
+  near(v.waveformVisibleWindow,v.totalDuration);
+  near(tips[1][0],664*v.waveformLeft);near(tips[1][1],498*v.waveformCenterY-498*v.waveformHeight/2*state.signal.strain);
   assert.equal(model.state(v.totalDuration).opacity,1);
+});
+test('Cached history matches the phase model across negative times and multiple orbits',()=>{
+  const samples=new Float64Array(513);
+  for(const t of [0,4.2,123.8]){
+    model.sampleHistory(t,samples);
+    samples.forEach((s,j)=>near(s,model.evaluate(t-j*v.totalDuration/512).strain,.00035));
+  }
 });
 test('Unbounded integrated phase stays continuous across past and future orbital cycles',()=>{
   const dt=0.0001,T=v.totalDuration;

@@ -24,13 +24,15 @@ export async function createWavefronts(model,v,load){
       const strength=v.wavefrontStrengthFloor+(1-v.wavefrontStrengthFloor)*(source.amplitude/model.maximumAmplitude)**v.wavefrontStrengthPower;
       const weak=source.category==='weak'&&source.amplitude<v.weakDwarfAmplitudeMax;
       const emphasis=v.featuredSourceIds.includes(source.id)?1:v.wavefrontOtherScale*(weak?v.wavefrontWeakScale:1);
+      const focus=state.focus?.id===source.id?state.focus.weight:
+        state.focus?.previous===source.id?1-state.focus.weight:0;
       for(let j=0;j<model.parameters.maxFrontsPerSource;j++,index++){
         const front=fronts[j],radius=front?.radius||0;
         position.set(...source.center);scale.setScalar(Math.max(radius,0.00001));
         // R=c_visual*age 是三维球壳半径；朝向相机的软圆是球壳轮廓投影，和轨道平面无关。
         matrix.compose(position,camera.quaternion,scale);mesh.setMatrixAt(index,matrix);
         const recentGain=front?1+v.wavefrontRecentBoost*Math.exp(-front.radius/(model.parameters.wavefrontMaxRadius*v.wavefrontRecentFalloff)):1;
-        alphas[index]=front?v.wavefrontAlpha*strength*front.opacity*recentGain*emphasis:0;
+        alphas[index]=front?v.wavefrontAlpha*(strength+v.focusFrontGain*focus)*front.opacity*recentGain*emphasis:0;
         if(alphas[index]>0.0002)visibleFronts++;
       }
     });

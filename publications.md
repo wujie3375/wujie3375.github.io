@@ -40,6 +40,14 @@ description: Research publications by Jie Wu, listed in reverse chronological or
   </label>
 </div>
 
+<div class="publication-search" role="search" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+  </svg>
+  <input type="search" id="paper-search" aria-label="Search research papers by title, author, journal, year or arXiv ID" placeholder="Title, author or arXiv ID" aria-controls="all-articles">
+  <span role="status"></span>
+</div>
+
 <div class="publication-notes">
   <p>Papers are listed newest first, by publication date or, if unavailable, by arXiv submission date.</p>
   <p>(*: corresponding author; †: these authors contributed equally)</p>

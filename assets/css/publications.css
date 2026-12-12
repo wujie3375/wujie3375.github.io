@@ -1,28 +1,28 @@
 /* 发表列表沿用 Research 的浅底容器与蓝色，不影响统计图表或其他页面。 */
   @font-face {
     font-family: 'Times New Roman Web';
-    src: url('/assets/fonts/times.ttf') format('truetype');
+    src: local('Times New Roman'), local('TimesNewRomanPSMT'), url('/assets/fonts/times.ttf') format('truetype');
     font-weight: 400;
     font-style: normal;
     font-display: swap;
   }
   @font-face {
     font-family: 'Times New Roman Web';
-    src: url('/assets/fonts/timesbd.ttf') format('truetype');
+    src: local('Times New Roman Bold'), local('TimesNewRomanPS-BoldMT'), url('/assets/fonts/timesbd.ttf') format('truetype');
     font-weight: 700;
     font-style: normal;
     font-display: swap;
   }
   @font-face {
     font-family: 'Times New Roman Web';
-    src: url('/assets/fonts/timesi.ttf') format('truetype');
+    src: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT'), url('/assets/fonts/timesi.ttf') format('truetype');
     font-weight: 400;
     font-style: italic;
     font-display: swap;
   }
   @font-face {
     font-family: 'Times New Roman Web';
-    src: url('/assets/fonts/timesbi.ttf') format('truetype');
+    src: local('Times New Roman Bold Italic'), local('TimesNewRomanPS-BoldItalicMT'), url('/assets/fonts/timesbi.ttf') format('truetype');
     font-weight: 700;
     font-style: italic;
     font-display: swap;
@@ -83,7 +83,7 @@
 }
 .pub-summary__year {
   display: grid;
-  grid-template-columns: 4.5ch minmax(0, 1fr);
+  grid-template-columns: 4.5ch minmax(0, max-content) auto;
   gap: .7rem;
   align-items: center;
   padding: .16rem 0;
@@ -113,22 +113,49 @@
 .pub-summary__table tfoot td:last-child { color: var(--publication-accent); }
 @container (max-width: 28rem) {
   .pub-summary__chart { grid-template-columns: minmax(0, 1fr); }
-  .pub-summary .pub-summary__legend { border: 0; padding: 0 0 0 4.5ch; margin-left: .7rem; }
+  .pub-summary__year { grid-template-columns: 4.5ch minmax(0, 1fr) 2ch; gap: .4rem; }
+  .pub-summary__year b { text-align: right; margin: 0; }
+  .pub-summary__dots { column-gap: clamp(3px, 1.45cqw, 7px); }
+  .pub-summary .pub-summary__legend { display: flex; flex-wrap: wrap; gap: .35rem 1rem; border: 0; padding: 0; }
   .pub-summary__table tr > :first-child { width: auto; }
 }
-@media (max-width: 360px) {
+@media (max-width: 430px) {
   /* 极窄屏优先保留文字大小；圆点图例已有，不在表格中重复。 */
   .pub-summary { margin-inline: -.7rem; padding-inline: .7rem; }
-  .pub-summary__table :is(th, td) { padding-inline: .09rem; }
+  .pub-summary__table { font-size: clamp(14px, 4.4vw, 18px); }
+  .pub-summary__table :is(th, td) { padding-inline: .12rem; }
   .pub-summary__table .pub-summary__role { display: inline; }
   .pub-summary__table .pub-dot { display: none; }
-  .pub-summary__dots { column-gap: 4px; }
+  .pub-summary__dots { column-gap: clamp(3px, 1.15vw, 5px); }
   .pub-summary__dots .pub-dot { width: 11px; height: 11px; }
 }
 
 
 .publications-page .publication-filter-hint { margin: 0 0 .5rem; color: #536372; font-size: 16px; line-height: 1.5; text-indent: 0; }
 .publication-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: .75rem; }
+.publication-search {
+  position: relative;
+  margin-bottom: .85rem;
+  color: #536372;
+  font: 16px/1.45 Arial, sans-serif;
+}
+.publication-search svg { position: absolute; left: 16px; top: 13px; width: 19px; pointer-events: none; }
+.publication-search input[type="search"] {
+  box-sizing: border-box;
+  width: 100%;
+  height: 45px;
+  margin: 0;
+  padding: 0 15px 0 44px;
+  font: inherit;
+  color: #243344;
+  background: #fff;
+  border: 1px solid #d4dce3;
+  border-radius: 24px;
+}
+.publication-search input::placeholder { color: #65717e; }
+.publication-search input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: searchfield-cancel-button; cursor: pointer; }
+.publication-search input:focus { outline: 2px solid var(--publication-accent); outline-offset: 1px; }
+.publication-search [role="status"]:not(:empty) { display: block; margin-top: .4rem; }
 .publication-filter {
   position: relative;
   display: inline-flex;

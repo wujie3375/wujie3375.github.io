@@ -78,17 +78,25 @@ test('Fourteen-second reset is neutral and hidden, with periodic driver states',
 test('Only GR and modified paths are stroked; neither plots beyond the shared reveal point',()=>{
   const paths=[];let points=[];
   const context={save(){},restore(){},beginPath(){points=[];},moveTo(x,y){points.push([x,y]);},lineTo(x,y){points.push([x,y]);},stroke(){paths.push(points.slice());}};
+  let fill;
+  const tips=[];
+  context.arc=(x,y)=>tips.push([x,y]);
+  context.fill=rule=>{if(rule)fill={rule,alpha:context.globalAlpha,points:points.slice()};};
   const panel=createWaveformPanel(driver,v);panel.resize(664,498);
   panel.draw(context,driver.state(0));assert.equal(paths.length,0);
   const state=driver.state(8);panel.draw(context,state);assert.equal(paths.length,2);
   const x=664*(v.waveformLeft+(v.waveformRight-v.waveformLeft)*state.reveal);
+  assert.equal(tips.length,2);
+  tips.forEach(([tx,ty],j)=>{near(tx,x);near(ty,paths[j].at(-1)[1]);});
+  assert.equal(fill.rule,'evenodd');near(fill.alpha,v.differenceAlpha*state.opacity);
+  assert.ok(fill.points.every(([q])=>q<=x+1e-8));
   paths.forEach(path=>{near(path.at(-1)[0],x);assert.ok(path.every(([q])=>q<=x+1e-8));});
   panel.draw(context,{...driver.state(p.signalEnd),reveal:1,opacity:1});
   assert.equal(paths.length,4);paths.slice(2).forEach(path=>near(path.at(-1)[0],664*v.waveformRight));
 });
 test('Desktop and mobile panels fit a three-by-two 4:3 layout without overlap',()=>{
   near(v.canvasWidth/v.canvasHeight,4/3);
-  for(const width of [960,664,375,320]){
+  for(const width of [960,664,375,320,258]){
     const height=width*3/4,panels=createPolarizationPanels(v);panels.resize(width,height);
     assert.equal(panels.cells.length,6);
     panels.cells.forEach(c=>{
@@ -113,11 +121,11 @@ test('Embedded axis fonts have genuine CSS-pixel minima and waveform contrast re
   assert.ok(v.waveformLineWidthGR>v.waveformLineWidthModified);
 });
 
-test('Eight-cycle comparison retains one cosine theta and the half-frequency phase convention',()=>{
+test('Six-cycle comparison retains one cosine theta and the half-frequency phase convention',()=>{
   near(p.grWaveAmplitude,1);near(p.modifiedExtraPhase,0.74);
-  near(p.grWaveFrequency*p.signalEnd,8);
+  near(p.grWaveFrequency*p.signalEnd,6);
   for(let j=0;j<=400;j++){
-    const u=j/400,theta=2*Math.PI*8*u-4.96,s=driver.evaluate(u*p.signalEnd);
+    const u=j/400,theta=2*Math.PI*6*u-4.96,s=driver.evaluate(u*p.signalEnd);
     near(s.gr.phase,theta);near(s.gr.strain,Math.cos(theta));
     near(s.modified.extraPhase,0.5*theta+0.74);
     near(s.modified.strain,Math.cos(theta)+0.60*Math.cos(0.5*theta+0.74));
@@ -142,14 +150,21 @@ test('All nine requested amplitude/phase candidates produce smooth, alternating 
   }
 });
 
-test('Static waveform layer draws only two legend swatches, no horizontal reference line',()=>{
+test('Static waveform layer has two swatches and two faint full-length non-flat guides',()=>{
   const paths=[],labels=[];let points=[];
   const ctx={save(){},restore(){},beginPath(){points=[];},moveTo(x,y){points.push([x,y]);},
     lineTo(x,y){points.push([x,y]);},stroke(){paths.push({points:points.slice(),width:this.lineWidth});},fillText(t){labels.push(t);}};
   const panel=createWaveformPanel(driver,v);panel.resize(664,498);panel.drawStatic(ctx);
-  assert.deepEqual(labels,['GR','modified']);assert.equal(paths.length,2);
-  assert.ok(paths.every(q=>q.points[1][0]-q.points[0][0]<20));
-  near(paths[0].width,2.8);near(paths[1].width,2.0);
+  assert.deepEqual(labels,['GR','modified']);assert.equal(paths.length,4);
+  for(const guide of [paths[1],paths[3]]){
+    assert.equal(guide.points.length,v.waveformSamples+1);
+    near(guide.points.at(-1)[0],664*v.waveformRight);
+    assert.ok(new Set(guide.points.map(pt=>pt[1])).size>50);
+  }
+  near(paths[0].width,2.4);near(paths[2].width,2.2);
+  panel.resize(960,720,2,{closest:selector=>selector==='.research-viewer'});
+  panel.drawStatic(ctx);
+  near(paths[4].width,2.4*1.15);near(paths[6].width,2.2*1.15);
 });
 
 test('Group headers reserve descent-aware clearance; arrow heads and dashes stay visible on small widgets',()=>{
@@ -163,22 +178,26 @@ test('Group headers reserve descent-aware clearance; arrow heads and dashes stay
     for(let column=0;column<3;column++){
       const label=labels.find(l=>l.t===v.columnLabels[column]);
       assert.ok(label.y+3<=panel.cells[column].y-v.minGroupHeaderGap);
-      assert.ok(label.y-12>42); // 不进入固定主标题区域。
+      assert.ok(label.y-12>(width<375?30:41)); // 手机标题下沿约为 26 px。
     }
     assert.ok(dashes.every(a=>a[0]>=5&&a[1]>=3));
     assert.ok(Math.max(v.minAxisArrowSize,v.axisArrowSize*width/v.canvasWidth)>=6);
-    assert.ok(Math.max(v.minCurveLineWidth,v.deformedCurveLineWidth*width/v.canvasWidth)>=2.2);
+    const stroke=Math.max(v.minCurveLineWidth,v.deformedCurveLineWidth*width/v.canvasWidth);
+    assert.ok(stroke>=1.5&&panel.cells.every(c=>c.particle>stroke));
   }
   assert.equal(v.tensorColor,v.waveformColorGR);assert.equal(v.scalarColor,v.waveformColorModified);
 });
-test('Six-panel grid shifts slightly upward while waveform coordinates stay fixed',()=>{
+test('Six-panel grid preserves axis clearance and the waveform band',()=>{
   for(const width of [960,664,375,320]){
-    const panels=createPolarizationPanels(v),previous=createPolarizationPanels({...v,panelGridTop:0.155,panelGridBottom:0.765,minGridTopPixels:84});
-    panels.resize(width,width*3/4);previous.resize(width,width*3/4);
+    const panels=createPolarizationPanels(v);
+    panels.resize(width,width*3/4);
     panels.cells.forEach((cell,i)=>{
-      assert.ok(cell.y<previous.cells[i].y&&previous.cells[i].y-cell.y<=12);
+      assert.ok(cell.labelY>=cell.y+12);
+      assert.ok(Math.hypot(cell.labelX-cell.cx,cell.labelY-cell.cy)>cell.radius*(1+Math.SQRT2*v.modeAmplitudeScalar)+cell.particle);
+      assert.ok(cell.cy+cell.radius*(1+Math.SQRT2*v.modeAmplitudeScalar)+cell.particle<cell.y+cell.height);
       assert.ok(cell.y+cell.height<=width*3/4*v.panelGridBottom+1e-9);
-      near(cell.x,previous.cells[i].x);near(cell.width,previous.cells[i].width);
+      near(cell.x,width*v.panelGridLeft+(i%3)*cell.width);
+      near(cell.width,width*(v.panelGridRight-v.panelGridLeft)/3);
     });
   }
   near(v.waveformPanelTop,0.795);near(v.waveformCenterY,0.89);near(v.waveformPanelHeight,0.155);

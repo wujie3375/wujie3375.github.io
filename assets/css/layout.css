@@ -41,11 +41,8 @@
   clear: both;
 }
 
-/* 清除旧模板用于浮动布局的占位元素，避免影响网格位置。 */
-#main::before,
-#main::after {
-  display: none;
-}
+/* 防止缓存的旧版清除浮动伪元素占据网格，挤走左栏和正文。 */
+#main::before, #main::after { content: none; }
 
 /* 左侧信息栏：位置由网格决定，margin 可用于局部微调。 */
 #main > .article-author-top {
@@ -77,6 +74,9 @@
  * 上下内边距继承 main.css 的 padding:2em 0 3em；可在这里增加 padding 属性覆盖。
  */
 .navigation-wrapper {
+  position: relative;
+  overflow: clip;
+  overflow-clip-margin: 5px;
   display: grid;
   grid-template-columns: var(--profile-column-width) minmax(0, 1fr);
   gap: var(--page-column-gap);
@@ -104,6 +104,33 @@
 
 .navigation-wrapper .top-navigation li {
   margin: 0;
+}
+.top-navigation li a { display: inline-block; }
+.top-navigation a:is(:hover, :focus-visible, [aria-current="page"]) { color: #286b93; }
+.navigation-wrapper:has(.nav-indicator) .top-navigation-current { text-decoration: none; }
+.nav-indicator {
+  position: absolute;
+  pointer-events: none;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: #286b93;
+  border-radius: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav-indicator { transition: width .2s ease, transform .22s ease; }
+  .navigation-wrapper { view-transition-name: masthead; }
+  .author-profile { view-transition-name: profile; }
+  /* 切页期间保留左栏快照，正文继续原来的淡入淡出。 */
+  ::view-transition-old(profile):only-child,
+  ::view-transition-new(profile):only-child { animation-duration: .18s; }
+  ::view-transition-old(profile):not(:only-child),
+  ::view-transition-new(profile):not(:only-child) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(profile):not(:only-child) { z-index: 1; }
+  .nav-indicator { view-transition-name: active-link; }
 }
 
 /* 页脚文字区域：与正文左边缘对齐；页脚背景仍覆盖整个窗口。 */
@@ -141,10 +168,43 @@
   right: calc(var(--footer-icon-center-inset) - var(--footer-icon-size) / 2);
 }
 
-/* 覆盖 rocket.html 的默认 right:10rem；与地球共用靠内距离，保持中心竖直对齐。 */
-body #rocket {
+/* 火箭与地球共用靠内距离，保持中心竖直对齐。 */
+#rocket {
+  position: fixed;
+  z-index: 1000;
   right: calc(10rem + var(--space-icon-inward-shift));
   bottom: max(8.8rem, var(--rocket-footer-clearance, 0px));
+  text-align: center;
+  cursor: url("/images/rocket-cursor.svg") 12 1, pointer;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: 18px/1.4 'PT Serif', serif;
+}
+#rocket img { display: block; height: 70px; }
+.rocket-body { position: relative; display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  #rocket.launching .rocket-body { animation: liftoff 1.18s ease-in both; }
+  #rocket.launching img { clip-path: inset(0 0 18%); }
+  #rocket.launching .rocket-body::after {
+    content: "";
+    position: absolute;
+    top: 77%;
+    left: calc(50% - 6px);
+    width: 12px;
+    height: 36px;
+    background: linear-gradient(#e6a144, #fac66780, transparent);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+  @keyframes liftoff {
+    10% { transform: translateY(3px); }
+    67% { transform: translateY(-105vh); opacity: 1; }
+    68% { transform: translateY(-105vh); opacity: 0; }
+    69%, 82% { transform: translateY(0); opacity: 0; }
+  }
+  #rocket.launching .rocket-body::after { animation: burn 1.18s both; }
+  @keyframes burn { 0%, 68% { opacity: 1; } 69%, 100% { opacity: 0; } }
 }
 
 /* 与火箭使用同一断点：1400px 及以下不显示装饰图，保留原有小屏页脚高度。 */
@@ -153,7 +213,7 @@ body #rocket {
     min-height: 0;
   }
 
-  .footer-space-icon {
+  #rocket, .footer-space-icon {
     display: none;
   }
 }
@@ -260,7 +320,12 @@ body #rocket {
 @media screen and (max-width: 599px) {
   :root {
     --page-shell-width: 100%;
+    --page-gutter: clamp(16px, 5vw, 26px);
   }
+  .navigation-wrapper { padding: 1.25rem 0 1.6rem; font-size: 17px; }
+  .navigation-wrapper .nav-cv { position: absolute; right: 0; top: 1.25rem; }
+  .navigation-wrapper .top-navigation ul { justify-content: space-between; column-gap: 6px; font-size: clamp(14px, 4.35vw, 18px); }
+  .navigation-wrapper .nav-cv a { font-size: 17px; }
 }
 
 /* 打印模式：正文铺满纸面可用宽度，隐藏左右侧栏。 */

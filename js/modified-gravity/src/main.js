@@ -2,6 +2,7 @@ import {model,visual} from './config/params.js';
 import {createWaveformDriver} from './animation/waveformDriver.js';
 import {createModifiedGravityView} from './view.js';
 import {renderPixelRatio} from '../../agn-triple/src/scene/renderSize.js';
+import {createFrameClock} from '../../agn-triple/src/scene/frameClock.js';
 
 export async function startModifiedGravityAnimation(canvas,p=model,v=visual){
   if(!canvas)return;
@@ -18,8 +19,10 @@ export async function startModifiedGravityAnimation(canvas,p=model,v=visual){
     const {width,height}=canvas.getBoundingClientRect();if(!(width>0&&height>0))return;
     view.resize(width,height,renderPixelRatio(width,height,devicePixelRatio,v));draw();
   }
+  const frameDue=createFrameClock(matchMedia('(pointer:coarse), (max-width: 600px)').matches);
   function tick(timestamp){
     frame=0;if(!visible||document.hidden||reduced.matches)return;
+    if(!frameDue(timestamp,!last)){frame=requestAnimationFrame(tick);return;}
     // 单频解析相位按播放时间取样；低帧率也不让整体 14 秒周期被人为放慢。
     if(last)elapsed+=Math.max(0,(timestamp-last)/1000);
     last=timestamp;draw();frame=requestAnimationFrame(tick);

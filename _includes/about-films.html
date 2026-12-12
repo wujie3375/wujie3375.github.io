@@ -1,6 +1,9 @@
 <div class="about-films">
   <figure class="about-film" id="film-bluehour">
-    <div class="about-film__art">{% include about-bluehour-film.html %}</div>
+    <div class="about-film__art">
+      {% include about-bluehour-film.html %}
+    </div>
   </figure>
 </div>
-<script defer src="{{ '/js/about-films.js' | relative_url }}"></script>
+{% assign film_script = site.static_files | where: 'path', '/js/about-films.js' | first %}
+<script defer src="{{ '/js/about-films.js' | relative_url }}?v={{ film_script.modified_time | date: '%s' }}"></script>

@@ -1,0 +1,31 @@
+<svg class="hobby-card__icon hobby-{{ include.name }}" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#285879" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+  {% case include.name %}
+  {% when 'telescope' %}
+    <path d="M21 23 10 43m11-20 11 20M21 23v19m-6-9h12"/>
+    <g class="move">
+      <path fill="#bcd8e9" d="m6 20 25-12 5 12L9 27z"/><path d="m29 9 4 12M10 19l3 7m-5-2-5 2"/>
+      <circle cx="21" cy="23" r="3" fill="#fff"/>
+    </g>
+    <path class="spark" d="M41 4v8m-4-4h8" stroke="#c4843d"/>
+  {% when 'rocket' %}
+    <g class="move">
+      <path fill="#bcd8e9" d="M16 23 6 25 14 16 24 15M25 32 23 42 32 34 33 24"/>
+      <path d="M14 26Q23 6 42 6 42 25 22 34Z" fill="#fff"/>
+      <circle cx="30" cy="18" r="4" fill="#bcd8e9"/>
+      <path class="spark" d="M14 32q-5 2-6 8 6-1 8-6" fill="#f4c176" stroke="#bd7730"/>
+    </g>
+  {% when 'camera' %}
+    <rect x="4" y="12" width="40" height="27" rx="4" fill="#bcd8e9"/>
+    <path d="M5 18h38M9 9h6m20 6h4"/>
+    <circle cx="25" cy="26" r="10" fill="#fff"/>
+    <circle class="move" cx="25" cy="26" r="6" fill="#537f9d"/>
+    <circle cx="23" cy="24" r="1.7" stroke="none" fill="#fff"/>
+  {% when 'plane' %}
+    <path class="spark" d="M4 36l6-6m2 14 6-6" stroke="#c4843d"/>
+    <path class="move" fill="#c5dfed" d="M18 29 6 20l4-3 15 4L36 10q9-7 6 1L30 25l4 15-4 3-8-12-7 5 1 5-3 1-2-6-6-2 1-3 5 1z"/>
+  {% when 'anime' %}
+    <path fill="#bcd8e9" d="M5 17h38v23H5z"/><path d="M5 23h38m-30-6-5 6m16-6-5 6m16-6-5 6"/>
+    <g class="move"><path fill="#fff" d="m5 17-1-6 37-6 1 6z"/><path d="m10 10 6 5m5-7 6 5m5-6 6 5"/></g>
+    <path fill="#fff" d="M21 27v9l8-4.5z"/>
+  {% endcase %}
+</svg>

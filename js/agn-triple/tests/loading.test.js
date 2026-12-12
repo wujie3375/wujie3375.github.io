@@ -3,7 +3,17 @@ import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {mountAnimation} from '../../animation-loader.js';
 import {loadShader} from '../../shader-loader.js';
-import {shaderModuleSource} from '../scripts/build-web.mjs';
+import {shaderModuleSource,staleChunks} from '../scripts/build-web.mjs';
+
+test('Release cleanup keeps current chunks, licenses, directories and unrelated files',()=>{
+  const names=['shared-main-1234ABCD.js','shared-chunk-ABCD1234.js','shared-chunk-ABCD1234.js.LEGAL.txt'];
+  const current=names.map(name=>({path:'dist/'+name}));
+  const old=['shared-main-00000000.js','shared-chunk-00000001.js','shared-chunk-00000001.js.LEGAL.txt'];
+  const files=[...names,...old,'moving-sources.js','shared-main-custom.js','notes.txt']
+    .map(name=>({name,isFile:()=>true}));
+  files.push({name:'shared-main-11111111.js',isFile:()=>false});
+  assert.deepEqual(staleChunks(files,current).map(file=>file.name),old);
+});
 
 const flush=async()=>{for(let j=0;j<12;j++)await Promise.resolve();};
 function observers(t) {

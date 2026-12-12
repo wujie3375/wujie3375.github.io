@@ -1,51 +1,80 @@
 uniform float uHalfLength,uThickness,uShoulder,uOuterThickness,uBrightness,uDiskScale,uDiskOpacity,uEdgeFade;
 uniform float uHaloRadius,uHaloHeight,uHaloStrength,uHaloFalloff;
-uniform float uDustStrength,uDustWidth,uDustOffset,uScreenHeight;
+uniform float uDustStrength,uDustWidth,uDustOffset,uInclination;
 uniform float uDensityVariation,uDensityScale;
 uniform float uBulgeRadius,uBulgeAspect,uBulgeBrightness,uBulgeCoreFraction;
 uniform float uBulgeCoreStrength,uBulgeEnvelopeStrength,uBulgeEnvelopePower,uBulgeEnvelopeFalloff;
-uniform vec2 uScreenFade,uBulgeEdge;
+uniform vec2 uBulgeEdge;
 uniform vec3 uWarm,uCool,uHaloColor,uBulgeColor;
 varying vec2 vGalaxy;
-// sech²垂直恒星密度：平滑中线、有限宽度；不是一条额外叠加的发光线。
-float verticalProfile(float height,float scale){
-  float e=exp(-abs(height)/scale),e2=e*e;
-  return 4.0*e2/pow(1.0+e2,2.0);
+
+// Baked once. Interpolated clouds on several scales, with no frame-dependent noise.
+float hash(vec2 p){
+  vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
+  q+=dot(q,q.yzx+33.33);
+  return fract((q.x+q.y)*q.z);
+}
+float noise2(vec2 p){
+  vec2 i=floor(p), f=fract(p);
+  f=f*f*(3.0-2.0*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
+             mix(hash(i+vec2(0,1)),hash(i+1.0),f.x),f.y);
+}
+float clouds(vec2 p){
+  float n=0.0, a=.48;
+  for(int i=0;i<6;i++){
+    n+=a*(noise2(p)-.5);
+    p=mat2(1.76,1.19,-1.19,1.76)*p+13.7;
+    a*=.59;
+  }
+  return n;
+}
+float verticalProfile(float y,float h){
+  float e=exp(-2.0*abs(y)/h);
+  return 4.0*e/((1.0+e)*(1.0+e));
 }
 void main(){
-  float x=abs(vGalaxy.x),y=vGalaxy.y; // 中线始终y=0，无翘曲或局部位移。
-  // B：水平薄盘，独立的径向与窄垂向恒星密度项。
-  float diskEdge=1.0-smoothstep(uHalfLength*uEdgeFade,uHalfLength,x);
+  float x=abs(vGalaxy.x),y=vGalaxy.y;
+  float edge=1.0-smoothstep(uHalfLength*uEdgeFade,uHalfLength,x);
   float radial=exp(-x/uDiskScale);
-  float thickness=uThickness*(uOuterThickness+(1.0-uOuterThickness)*exp(-pow(x/(uDiskScale*0.90),2.0)));
-  float thin=verticalProfile(y,thickness);
-  float shoulder=uShoulder*verticalProfile(y,thickness*2.1);
-  float variation=1.0+uDensityVariation*cos(vGalaxy.x*uDensityScale);
-  float diskDensity=radial*(thin+shoulder)*diskEdge*variation;
-  // A：独立椭球核球项；上下厚度由自身恒星分布定义，不由halo或盘面glow定义。
-  float bulgeR=length(vec2(x/uBulgeRadius,y/(uBulgeRadius*uBulgeAspect)));
-  // 紧凑中心和快速变淡的包络：减去幂律长尾白雾，显出核球与薄盘的尺度差异。
+  float thickness=uThickness*mix(uOuterThickness,1.0,exp(-pow(x/(.9*uDiskScale),2.0)));
+  // Project the near and far sides of a horizontal disk at the same elevation as the binaries.
+  float depth=sqrt(max(0.0,uHalfLength*uHalfLength-x*x))*uInclination;
+  float height=sqrt(thickness*thickness+.235*depth*depth);
+  vec2 p=vGalaxy*vec2(1.0,2.2)*uDensityScale;
+  float large=clouds(p+7.4), fine=clouds(p*3.7+large*1.2);
+  float grain=hash(floor(gl_FragCoord.xy))-.5;
+  float clusters=smoothstep(.07,.42,large+.65*fine);
+  float variation=exp(uDensityVariation*(1.7*large+1.5*fine+.70*grain));
+  float diskDensity=radial*edge*(verticalProfile(y,height)*variation+
+    uShoulder*verticalProfile(y,height*1.8));
+  vec3 diskColor=mix(uCool,uWarm,exp(-x/(.94*uDiskScale)));
+  vec3 disk=diskColor*diskDensity*uBrightness*uDiskOpacity;
+  disk+=vec3(.35,.61,1.0)*clusters*diskDensity*.70;
+
+  // Warm, slightly boxy central lens with a tapered envelope.
+  vec2 b=abs(vGalaxy)/vec2(uBulgeRadius,uBulgeRadius*uBulgeAspect);
+  b.y*=1.08;
+  b.x*=.79+.28*smoothstep(.0,1.25,b.y);
+  float bulgeR=pow(pow(b.x,2.35)+pow(b.y,2.35),1.0/2.35);
   float core=exp(-bulgeR/uBulgeCoreFraction);
   float envelope=exp(-uBulgeEnvelopeFalloff*pow(bulgeR,uBulgeEnvelopePower));
-  float bulgeEdge=1.0-smoothstep(uBulgeEdge.x,uBulgeEdge.y,bulgeR);
+  float bulgeEdge=1.0-smoothstep(uBulgeEdge.x*.67,uBulgeEdge.y*1.24,bulgeR*.55);
   float bulgeDensity=(uBulgeCoreStrength*core+uBulgeEnvelopeStrength*envelope)*bulgeEdge;
-  float density=diskDensity+bulgeDensity;
-  vec3 diskColor=mix(uCool,uWarm,exp(-x/(uDiskScale*0.70)))*uBrightness*(0.65+0.35*radial);
-  vec3 bulgeColor=uBulgeColor*uBulgeBrightness*(0.72+0.28*core);
-  vec3 stellarColor=(diskColor*diskDensity+bulgeColor*bulgeDensity)/max(density,0.00001);
-  // C：单一水平、细软尘带；不重复衰减alpha，不劈开球核。
-  float dustWidth=max(uDustWidth,fwidth(y)*0.8);
-  float dust=1.0-uDustStrength*exp(-pow((y-uDustOffset)/dustWidth,2.0));
-  float diskAlpha=uDiskOpacity*(1.0-exp(-2.0*density));
-  vec3 stellarRadiance=stellarColor*dust;
-  float haloEdge=1.0-smoothstep(uHaloRadius*0.82,uHaloRadius,x);
-  float haloAlpha=uHaloStrength*exp(-pow(x/(uHaloRadius*0.72),uHaloFalloff)-pow(abs(y)/uHaloHeight,uHaloFalloff))*haloEdge;
-  float alpha=diskAlpha+haloAlpha*(1.0-diskAlpha);
-  vec3 radiance=(stellarRadiance*diskAlpha+uHaloColor*haloAlpha*(1.0-diskAlpha))/max(alpha,0.00001);
-  float screenY=1.0-gl_FragCoord.y/uScreenHeight;
-  alpha*=1.0-smoothstep(uScreenFade.x,uScreenFade.y,screenY);
-  if(alpha<0.0002)discard;
-  gl_FragColor=vec4(radiance,alpha);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
+  vec3 bulge=uBulgeColor*uBulgeBrightness*bulgeDensity*2.20*(1.0+.16*fine+.18*grain);
+
+  // A nearer absorbing lane with broken filaments. Only background starlight is attenuated.
+  float cloud=clouds(p*vec2(1.7,1.15)+31.7);
+  float lane=y-uDustOffset+.16*depth+uDustWidth*(.96*cloud+.54*fine);
+  float width=uDustWidth*(.48+.64*radial)*exp(.94*cloud);
+  float dust=verticalProfile(lane,width)+.50*verticalProfile(lane+.22*depth+.15*fine,width*.60);
+  float opticalDepth=uDustStrength*dust*edge*exp(2.0*cloud+1.35*fine+.40*grain);
+  vec3 transmission=exp(-vec3(1.35,1.94,2.45)*opticalDepth);
+  float nearSide=.11+.23*smoothstep(.0,.58,-y);
+  vec3 light=(bulge+disk*(1.0-nearSide))*transmission+disk*nearSide;
+  float halo=uHaloStrength*exp(-pow(x/(uHaloRadius*.72),uHaloFalloff)-pow(abs(y)/uHaloHeight,uHaloFalloff));
+  light+=uHaloColor*halo*edge;
+  vec3 color=1.0-exp(-light);
+  float alpha=max(max(color.r,color.g),color.b);
+  gl_FragColor=vec4(color/max(alpha,.0001),alpha);
 }

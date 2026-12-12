@@ -5,15 +5,15 @@
   if (!rocket) return;
   function scrollToTop() {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduced) rocket.classList.add('launching');
     window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
   }
   rocket.addEventListener('click', scrollToTop);
-  rocket.addEventListener('keydown', function (event) {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      scrollToTop();
-    }
-  });
+  function resetLaunch(event) {
+    if (event.animationName === 'liftoff') rocket.classList.remove('launching');
+  }
+  rocket.addEventListener('animationend', resetLaunch);
+  rocket.addEventListener('animationcancel', resetLaunch);
 
   // 页面滚到页脚时，火箭保持在白色正文区域，不盖住黑色页脚。
   const footer = document.querySelector('.footer-wrap');

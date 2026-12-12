@@ -2,6 +2,7 @@
 layout: page
 permalink: /awards
 title: Honors
+description: Academic awards and scholarships received by Jie Wu, listed in English and Chinese.
 ---
 
 <!-- > **Last Update:** Mar 13, 2026 -->

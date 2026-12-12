@@ -15,6 +15,8 @@ export function createBlackHole(radius,v,role='central') {
       uStrength:{value:small?v.smallHaloStrength:v.centralHaloStrength},uPeak:{value:2/size},
       uWidth:{value:small?v.smallHaloWidth:v.centralHaloWidth},
       uMinPixelWidth:{value:v.haloMinPixelWidth},
+      uAngle:{value:0},
+      uRimContrast:{value:small?v.smallRimContrast??0:0},
       uClipDisk:{value:!small&&v.haloClipDisk?1:0},
       uDiskInner:{value:v.diskInnerRadius||0},uDiskOuter:{value:v.diskOuterRadius||0},
       uView:{value:new THREE.Vector3(...(v.cameraPosition||[0,-8,5.5])).normalize()}},
@@ -23,6 +25,7 @@ export function createBlackHole(radius,v,role='central') {
         gl_Position=projectionMatrix*viewMatrix*vec4(vWorld,1.0);}`,
     fragmentShader:`uniform vec3 uColor;uniform float uStrength;uniform float uPeak;uniform float uWidth;uniform float uMinPixelWidth;
       uniform float uClipDisk;uniform float uDiskInner;uniform float uDiskOuter;uniform vec3 uView;
+      uniform float uAngle,uRimContrast;
       varying vec2 vUv;varying vec3 vWorld;
       void main(){float r=length(vUv-0.5)*2.0;float d=r-uPeak;
         float width=max(uWidth,uMinPixelWidth*fwidth(r));
@@ -34,13 +37,21 @@ export function createBlackHole(radius,v,role='central') {
             *(1.0-smoothstep(uDiskOuter*0.70,uDiskOuter,length(hit)));
           a*=1.0-foreground;
         }
+        vec3 color=uColor;
+        if(uRimContrast>0.){
+          float facing=cos(atan(vUv.y-.5,vUv.x-.5)-uAngle);
+          float arc=smoothstep(-.15,1.,facing);
+          a*=1.+uRimContrast*(1.25*arc-.45);
+          color=mix(color,vec3(.83,.95,1.),arc*.76);
+        }
         if(a<0.0002)discard;
-        gl_FragColor=vec4(uColor,a);
+        gl_FragColor=vec4(color,min(a,1.));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`
   }));
   halo.userData.billboard=true;
+  group.userData.rim=halo.material.uniforms;
   halo.renderOrder=small?v.binaryOverlayRenderOrder+1:v.centralHaloRenderOrder;
   group.add(halo);
   return group;

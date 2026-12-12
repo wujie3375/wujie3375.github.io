@@ -1,7 +1,7 @@
 # Northern polar field from ESA (1997), Hipparcos Main Catalogue I/239/hip_main (CDS/VizieR).
 # Source columns: HIP, RAICRS, DEICRS, Vmag, B-V; Vmag <= 6.85, DEICRS > +49 deg.
 # Each row: [HIP number, projected radius, opening angle in degrees, V magnitude, B−V].
-# The radius and angle use the north-pole projection documented in _includes/about-starfield.html.
+# The radius and angle use the north-pole projection documented in images/about-sky.svg.
 - [8979, 62.55, 195.93, 6.85, 1.641]
 - [15943, 249.38, 218.33, 6.85, 1.068]
 - [22190, 198.85, 238.6, 6.85, 1.203]

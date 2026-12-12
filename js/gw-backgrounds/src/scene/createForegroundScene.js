@@ -1,11 +1,12 @@
 import * as THREE from '../../../vendor/three/three.module.js';
-import {createGalaxyBackground} from '../objects/createGalaxyBackground.js?v=dwd-layers-20261014';
-import {createDWDSystems} from '../objects/createDWDSystems.js?v=dwd-layers-20261014';
-import {createWavefronts} from '../effects/createWavefronts.js?v=dwd-layers-20261014';
+import {createGalaxyBackground} from '../objects/createGalaxyBackground.js';
+import {createDWDSystems} from '../objects/createDWDSystems.js';
+import {createWavefronts} from '../effects/createWavefronts.js';
 import {orbitalBasis} from '../objects/orbitalBasis.js';
 import {loadShader as readShader} from '../../../shader-loader.js';
 
-const loadShader=(name,revision)=>readShader('gw-backgrounds',name,revision);
+const previewRevision=new URL(import.meta.url).searchParams.get('v');
+const loadShader=(name,revision)=>readShader('gw-backgrounds',name,previewRevision||revision);
 // 在有界区间上积分概率密度再逆CDF采样；球核密度需乘R，避免漏掉面积Jacobian。
 // 所有随机值只在确定性布局时产生，播放中不重新采样。
 function inverseDensity(pdf,max,bins){
@@ -26,11 +27,43 @@ function softBoundary(value,max,fraction){
 export async function createForegroundScene(model,v,load=name=>loadShader(name,v.shaderRevision)){
   const scene=new THREE.Scene();scene.background=new THREE.Color(v.backgroundColor);
   const [galaxy,binaries,waves]=await Promise.all([createGalaxyBackground(v,load),createDWDSystems(model,v,load),createWavefronts(model,v,load)]);
-  scene.add(galaxy,binaries.points,waves.mesh);
-  const positions=new Float32Array(v.starfieldCount*3),geometry=new THREE.BufferGeometry();
+  // 以银心为缩放原点，双星和波前共享同一变换，不移动远处的星空。
+  const system=new THREE.Group();
+  system.add(galaxy,binaries.points,waves.mesh);scene.add(system);
+  const skyCount=v.starfieldCount+v.foregroundStars.length;
+  const positions=new Float32Array(skyCount*3),geometry=new THREE.BufferGeometry();
   geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
-  const stars=new THREE.Points(geometry,new THREE.PointsMaterial({color:v.starfieldColor,size:v.starfieldSize,
-    sizeAttenuation:false,transparent:true,opacity:v.starfieldOpacity,depthWrite:false}));
+  const flares=new Float32Array(skyCount);
+  v.foregroundStars.forEach(([, ,strength],i)=>{flares[v.starfieldCount+i]=strength;});
+  geometry.setAttribute('aFlare',new THREE.BufferAttribute(flares,1));
+  const stars=new THREE.Points(geometry,new THREE.ShaderMaterial({
+    transparent:true,depthWrite:false,
+    uniforms:{uSize:{value:v.starfieldSize},uShift:{value:0},uAlpha:{value:v.starfieldOpacity},uTint:{value:new THREE.Color(v.starfieldColor)}},
+    vertexShader:`attribute float aFlare;
+      uniform float uSize,uShift;
+      varying float flare;
+      void main(){
+        flare=aFlare;
+        vec3 p=position;
+        if(flare>0.0)p.x+=uShift;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);
+        gl_PointSize=uSize*(flare>0.0?6.0+6.0*flare:1.0);
+      }`,
+    fragmentShader:`uniform vec3 uTint;
+      uniform float uAlpha;
+      varying float flare;
+      void main(){
+        vec2 p=abs(gl_PointCoord-.5)*2.0;
+        float r=length(p);
+        float alpha=uAlpha*(1.0-smoothstep(.1,1.0,r));
+        if(flare>0.0){
+          float rays=exp(-30.0*min(p.x,p.y))*(1.0-smoothstep(.0,1.0,r));
+          alpha=flare*(exp(-110.0*r*r)+.23*exp(-8.0*r*r)+.43*rays);
+        }
+        gl_FragColor=vec4(mix(uTint,vec3(1.0),.6*flare),min(.95,alpha));
+        #include <colorspace_fragment>
+      }`
+  }));
   stars.frustumCulled=false;stars.renderOrder=1;scene.add(stars);
   // 连续光背景与离散普通星群分开；三类星群共用一个Points批次。
   const stellarCount=v.galaxyStarBulgeCount+v.galaxyStarDiskCount+v.galaxyStarThickCount;
@@ -80,11 +113,10 @@ export async function createForegroundScene(model,v,load=name=>loadShader(name,v
         #include <colorspace_fragment>
       }`});
   const stellarPoints=new THREE.Points(stellarGeometry,stellarMaterial);
-  stellarPoints.name='Static bulge, thin-disk and thick-disk stellar populations';stellarPoints.frustumCulled=false;stellarPoints.renderOrder=2.75;scene.add(stellarPoints);
+  stellarPoints.name='Static bulge, thin-disk and thick-disk stellar populations';stellarPoints.frustumCulled=false;stellarPoints.renderOrder=2.75;system.add(stellarPoints);
   const right=new THREE.Vector3(),up=new THREE.Vector3(),direction=new THREE.Vector3(),position=new THREE.Vector3();
   let bases=[];
-  return {scene,galaxy,binaries,waves,stars,stellarPoints,right,up,get bases(){return bases;},layout(camera,pixelRatio,screenHeight=v.canvasHeight){
-    galaxy.getObjectByName('Static stylized Galactic disk').material.uniforms.uScreenHeight.value=screenHeight;
+  return {scene,galaxy,binaries,waves,stars,stellarPoints,right,up,get bases(){return bases;},layout(camera,pixelRatio,screenHeight){
     right.set(1,0,0).applyQuaternion(camera.quaternion);up.set(0,1,0).applyQuaternion(camera.quaternion);
     direction.copy(camera.position).normalize();
     bases=model.sources.slice(0,model.parameters.numVisibleSystems).map(s=>orbitalBasis(s,right,up,direction));
@@ -94,14 +126,17 @@ export async function createForegroundScene(model,v,load=name=>loadShader(name,v
     const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
     // 跳过已移除的旧均匀盘点，使原天空背景9点保持原来的位置。
     for(let j=0;j<v.starfieldLegacyDiskCount*4;j++)random();
-    for(let j=0;j<v.starfieldCount;j++){
-        const sx=0.05+random()*0.9,sy=v.starfieldScreenYRange[0]+random()*(v.starfieldScreenYRange[1]-v.starfieldScreenYRange[0]);
-        const x=camera.left+sx*(camera.right-camera.left),y=camera.top-sy*(camera.top-camera.bottom);
-        position.copy(direction).multiplyScalar(-12).addScaledVector(right,x).addScaledVector(up,y);
+    for(let j=0;j<skyCount;j++){
+      const [sx,sy]=j<v.starfieldCount?
+        [0.05+random()*0.9,v.starfieldScreenYRange[0]+random()*(v.starfieldScreenYRange[1]-v.starfieldScreenYRange[0])]:
+        v.foregroundStars[j-v.starfieldCount];
+      const x=camera.left+sx*(camera.right-camera.left),y=camera.top-sy*(camera.top-camera.bottom);
+      position.copy(direction).multiplyScalar(-12).addScaledVector(right,x).addScaledVector(up,y);
       position.toArray(positions,j*3);
     }
     geometry.attributes.position.needsUpdate=true;
-    stars.material.size=v.starfieldSize*pixelRatio;binaries.resize(pixelRatio);
+    const scale=screenHeight?Math.min(1,Math.max(.70,screenHeight/(pixelRatio*420))):1;
+    stars.material.uniforms.uSize.value=v.starfieldSize*pixelRatio*scale;binaries.resize(pixelRatio*scale);
     let stellarSeed=v.galaxyStarSeed>>>0;
     const stellarRandom=()=>{stellarSeed=(Math.imul(stellarSeed,1664525)+1013904223)>>>0;return stellarSeed/4294967296;};
     for(let j=0;j<stellarCount;j++){
@@ -132,6 +167,13 @@ export async function createForegroundScene(model,v,load=name=>loadShader(name,v
       stellarWarmth[j]=warmth[0]+stellarRandom()*(warmth[1]-warmth[0]);
     }
     for(const attribute of Object.values(stellarGeometry.attributes))attribute.needsUpdate=true;
-    stellarMaterial.uniforms.uPixelRatio.value=pixelRatio;
-  },update(state,camera){binaries.update(state,bases);waves.update(state,camera);}};
+    stellarMaterial.uniforms.uPixelRatio.value=pixelRatio*scale;
+  },update(state,camera){
+    const phase=2*Math.PI*state.t/model.parameters.cycleSeconds,drift=Math.sin(phase);
+    system.scale.setScalar(1+v.galaxyPushIn*.5*(1-Math.cos(phase)));
+    stars.material.uniforms.uShift.value=v.foregroundParallax*drift;
+    galaxy.position.x=binaries.points.position.x=waves.mesh.position.x=v.galaxyParallax*drift;
+    stellarPoints.position.x=v.foregroundParallax*drift;
+    binaries.update(state,bases);waves.update(state,camera);
+  }};
 }

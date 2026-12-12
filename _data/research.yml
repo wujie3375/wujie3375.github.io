@@ -11,6 +11,7 @@
 
 - id: waveform-modeling
   paper_aliases:
+    - 'g模共振'
     - '统一AI波形'
     - '牛顿近似'
     - '不同阶PN模型'

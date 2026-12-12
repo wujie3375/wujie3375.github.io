@@ -1,10 +1,12 @@
 @font-face {
   font-family: 'ARIAL';
-  src: url('../fonts/ARIAL.TTF') format('truetype');
+  src: local('Arial'), local('ArialMT'), url('../fonts/ARIAL.TTF') format('truetype');
+  font-display: swap;
 }
 @font-face {
   font-family: 'ARIALBD';
-  src: url('../fonts/ARIALBD.TTF') format('truetype');
+  src: local('Arial Bold'), local('Arial-BoldMT'), url('../fonts/ARIALBD.TTF') format('truetype');
+  font-display: swap;
 }
 
 /* 仅调整 About 正文，不影响其他页面的宽度和布局。 */
@@ -13,6 +15,7 @@
 }
 .about-film { min-width: 0; margin: 0; scroll-margin-top: 1rem; }
 .about-film__art {
+  position: relative;
   overflow: hidden;
   border-radius: 10px;
 }
@@ -65,12 +68,19 @@
   grid-template-columns: 44px minmax(0, 1fr);
 }
 .hobby-card__icon {
-  font-size: 38px;
-  line-height: 1;
-  text-align: center;
+  width: 44px;
+  height: 44px;
 }
-.about-interests > ul > li:first-child .hobby-card__icon {
-  font-size: 44px;
+@media (prefers-reduced-motion: no-preference) {
+  .hobby-telescope { --gesture: rotate(-8deg); transform-origin: 21px 23px; }
+  .hobby-rocket, .hobby-plane { --gesture: translate(4px, -4px); }
+  .hobby-camera { --gesture: scale(.45); transform-origin: 25px 26px; }
+  .hobby-anime { --gesture: rotate(9deg); transform-origin: 5px 17px; }
+  .hobby-card__icon .move { transform-origin: inherit; }
+  .about-interests li:hover .move { animation: hobby-motion .62s ease-in-out; }
+  .about-interests li:hover .spark { animation: hobby-spark .62s ease-in-out; }
+  @keyframes hobby-motion { 45% { transform: var(--gesture); } }
+  @keyframes hobby-spark { 20%,80% { opacity: .16; } 50% { opacity: 1; stroke-width: 2.8; } }
 }
 .about-page .hobby-card__text p {
   margin: 0;
