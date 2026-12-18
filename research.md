@@ -28,13 +28,13 @@ Explore the themes below through short introductions, illustrative animations, a
 
 <!-- Moving sources -->
 {% capture moving_sources_description %}
-A binary’s gravitational-wave signal can reveal not only its internal dynamics, but also its motion and environment. My work studies recoil, orbital modulation, gas-induced dynamical friction, and repeated lensing in hierarchical systems. These studies explore how waveform changes can probe kick velocities, globular clusters, supermassive black holes, and AGN disks, including how eccentric and precessing outer orbits alter successive lensing events and the information they carry.
+I study how recoil, orbital motion, and environmental effects leave imprints on gravitational-wave signals. These imprints can reveal black hole kick velocities and probe the properties of globular clusters, supermassive black holes, and AGN disks. I also investigate repeated gravitational-wave lensing in hierarchical systems and explore how electromagnetic and future gravitational-wave observations can jointly constrain unseen companions to double white dwarfs.
 {% endcapture %}
 
 {% include research_card.html
   id="moving-sources"
   title="Moving Sources"
-  question="How do a binary’s motion and surroundings shape its gravitational-wave signal?"
+  question="What can the motion of compact binaries reveal about their astrophysical environments?"
   description=moving_sources_description
   animation="moving-sources"
 %}

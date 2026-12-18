@@ -3,6 +3,21 @@
 # 研究页、发表页、统计图和筛选共用 _includes/paper_role.html；共一优先于排序 1，通讯身份可叠加。
 # aliases：沿用 Obsidian 的简称；研究分类通过这些简称关联论文。
 - year: 2026
+  title: "Constraining Potential Third Bodies around Double White Dwarfs with Electromagnetic and Future Gravitational-Wave Observations"
+  subtitle: false
+  authors: "Jie Wu, Yao Xiao, Mengfei Sun, Jin Li*"
+  date: "Dec 17, 2026"
+  sortable_date: '2026-12-17'
+  journal: false
+  journal_link: false
+  volume: false
+  article_number: false
+  arxiv: "2612.28502"
+  aliases: ["DWD第三体"]
+  author_order: 1
+  etal: 4
+
+- year: 2026
   title: "Population Constraints on Cosmological Coupling and Gas Accretion from Binary Black Hole Mergers in GWTC-5.0"
   subtitle: false
   authors: "Jie Wu, Mengfei Sun, Jin Li*"
