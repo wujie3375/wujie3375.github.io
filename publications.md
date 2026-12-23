@@ -40,7 +40,7 @@ description: Research publications by Jie Wu, listed in reverse chronological or
   </label>
 </div>
 
-<div class="publication-search" role="search" hidden>
+<div class="publication-search" role="search">
   <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
     <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
   </svg>

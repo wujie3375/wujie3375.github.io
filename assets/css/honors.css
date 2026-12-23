@@ -1,5 +1,4 @@
 /* 仅作用于荣誉页；保持全站正文宽度、字体和侧栏位置不变。 */
-.honors-page { --honors-line: rgba(128, 128, 128, .2); }
 .honors-page > h1 { margin-bottom: .85rem; }
 
 /* 全页共用中英文切换，选中状态与键盘焦点保持清楚。 */
@@ -42,20 +41,14 @@
 .honors-page .honors-language button:focus-visible { outline: 2px solid #286b93; outline-offset: 2px; }
 
 /* 两个浅底分区；每条记录不单独做卡片。 */
-.honors-page .honors-section {
-  padding: 1.4rem;
-  margin: 0 0 1.5rem;
-  border: 1px solid var(--honors-line);
-  border-radius: 18px;
-  background: rgba(128, 128, 128, .035);
-}
+.honors-page .honors-section { margin: 0 0 1.5rem; }
 .honors-page .honors-section h2 { margin: 0 0 .65rem; font-size: 2rem; line-height: 1.2; }
 .honors-page .honors-list { margin: 0; padding: 0; list-style: none; }
 .honors-page .honor-entry {
   margin: 0;
   padding: .8rem 0;
   list-style: none;
-  border-top: 1px solid var(--honors-line);
+  border-top: 1px solid var(--card-line);
 }
 .honors-page .honor-entry:first-child { border-top: 0; padding-top: .25rem; }
 .honors-page .honor-entry:last-child { padding-bottom: 0; }
@@ -79,6 +72,5 @@
 
 /* 手机日期放在正文上方，避免压缩长奖项和单位名称。 */
 @media (max-width: 600px) {
-  .honors-page .honors-section { padding: 1rem; border-radius: 16px; }
   .honors-page .honor-entry__lang { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
 }

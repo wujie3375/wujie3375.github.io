@@ -39,7 +39,6 @@ window.addEventListener('DOMContentLoaded', () => {
     status.textContent = !query ? '' : count ? count + (count === 1 ? ' paper found' : ' papers found') : 'No matching papers. Try another search or filter.';
     document.dispatchEvent(new Event('toc:refresh'));
   }
-  search.parentElement.hidden = false;
   search.addEventListener('input', filterPublications);
   controls.forEach(input => input.addEventListener('change', filterPublications));
   window.addEventListener('pageshow', event => {

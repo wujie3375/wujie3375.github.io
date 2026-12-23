@@ -10,8 +10,9 @@
 		  {% for link in site.links %}
 			<li{% if link.title == 'CV' %} class="nav-cv"{% endif %}>
 			  <a href="{{ link.url | relative_url }}"
-				 {% if url == link.url %}class="top-navigation-current" aria-current="page"{% endif %}>
+				 {% if url == link.url %}aria-current="page"{% endif %}>
 				{{ link.title }}
+				{% if url == link.url %}<span class="nav-indicator" aria-hidden="true"></span>{% endif %}
 			  </a>
 			</li>
 		  {% endfor %}
@@ -19,5 +20,5 @@
 	  </nav>
 	</div><!-- /.top-navigation -->
   </div><!-- /.navigation-wrapper -->
-  <script defer src="/assets/js/navigation.js"></script>
+  <script defer src="/assets/js/navigation.js?v=2"></script>
   

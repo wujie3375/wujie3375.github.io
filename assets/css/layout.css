@@ -26,7 +26,23 @@
   /* 整体水平偏移：宽屏三栏时自动补偿左右侧栏的不等宽，使正文接近屏幕中心。 */
   --page-center-shift: 0px;
   /* 黑洞、地球和火箭统一向屏幕中心靠拢的距离；增大时左右装饰都会更靠内。 */
-  --space-icon-inward-shift: 90px;
+  --space-icon-inward-shift: clamp(52px, calc(50vw - 668px), 90px);
+  --space-icon-center: calc(10rem + 23px + var(--space-icon-inward-shift));
+  --card-line: rgba(128, 128, 128, .25);
+}
+
+/* 研究、论文年份与荣誉分区共用外框，内部排版仍由各页控制。 */
+:is(.research-theme, .publication-year, .publication-thesis, .honors-section) {
+  padding: 1.5rem;
+  border: 1px solid var(--card-line);
+  border-radius: 20px;
+  background: rgba(128, 128, 128, .035);
+}
+@media (max-width: 600px) {
+  :is(.research-theme, .publication-year, .publication-thesis, .honors-section) {
+    padding: 1rem;
+    border-radius: 16px;
+  }
 }
 
 /* 正文布局框架：普通内容页面使用 #main。 */
@@ -42,33 +58,8 @@
 }
 
 /* 防止缓存的旧版清除浮动伪元素占据网格，挤走左栏和正文。 */
-#main::before, #main::after { content: none; }
-
-/* 左侧信息栏：位置由网格决定，margin 可用于局部微调。 */
-#main > .article-author-top {
-  display: block;
-  float: none;
-  width: auto;
-  min-width: 0;
-  margin: 0;
-}
-
-/* 中间正文：实际宽度由上方 --page-text-width 和窗口可用空间共同决定。 */
-#main > article {
-  display: block;
-  float: none;
-  width: auto;
-  min-width: 0;
-  margin: 0 0 2em; /* 上 / 左右 / 下；末值控制正文与下方区域的空白。 */
-}
-
-/* 照片按侧栏宽度缩放。
- * 照片自身的 width="220" 在 _includes/author-bio.html；对齐和间距在 profile.css。
- */
-.article-author-top img.bio-photo {
-  max-width: 100%;
-  height: auto;
-}
+#main > .article-author-top, #main > article { min-width: 0; }
+#main > article { margin-bottom: 2em; }
 
 /* 顶部导航：站名对齐左侧信息栏，菜单对齐正文起点。
  * 上下内边距继承 main.css 的 padding:2em 0 3em；可在这里增加 padding 属性覆盖。
@@ -86,15 +77,8 @@
   margin: 0 auto;
 }
 
-/* 清除旧模板的导航宽度、浮动和外边距，统一使用上方网格定位。 */
 .navigation-wrapper .site-name,
-.navigation-wrapper .top-navigation {
-  display: block;
-  float: none;
-  width: auto;
-  min-width: 0;
-  margin: 0;
-}
+.navigation-wrapper .top-navigation { min-width: 0; }
 
 .navigation-wrapper .top-navigation ul {
   display: flex;
@@ -102,17 +86,17 @@
   gap: 0.5em 25px; /* 菜单换行后的行间距 / 各菜单项之间的水平间距。 */
 }
 
-.navigation-wrapper .top-navigation li {
-  margin: 0;
-}
+
 .top-navigation li a { display: inline-block; }
 .top-navigation a:is(:hover, :focus-visible, [aria-current="page"]) { color: #286b93; }
-.navigation-wrapper:has(.nav-indicator) .top-navigation-current { text-decoration: none; }
+/* 首屏由当前链接定位下划线，脚本只负责在链接之间移动它。 */
+.top-navigation a[aria-current="page"] { position: relative; }
 .nav-indicator {
   position: absolute;
   pointer-events: none;
-  top: 0;
+  top: calc(100% + 4px);
   left: 0;
+  width: 100%;
   height: 2px;
   background: #286b93;
   border-radius: 2px;
@@ -141,7 +125,6 @@
   --footer-icon-size: 96px;
   --footer-blackhole-size: 144px; /* 黑洞图案本身较扁，单独放大。 */
   --footer-earth-size: 72px; /* 地球图案较饱满，单独缩小。 */
-  --footer-icon-center-inset: calc(10rem + 23px + var(--space-icon-inward-shift));
   /* 确保最大装饰图完全处在黑色背景内，避免底部溢出露出白边。 */
   min-height: calc(max(var(--footer-blackhole-size), var(--footer-earth-size)) + 16px);
 }
@@ -160,20 +143,70 @@
 
 .footer-space-icon--blackhole {
   --footer-icon-size: var(--footer-blackhole-size);
-  left: calc(var(--footer-icon-center-inset) - var(--footer-icon-size) / 2);
+  left: calc(var(--space-icon-center) - var(--footer-icon-size) / 2);
 }
 
 .footer-space-icon--earth {
   --footer-icon-size: var(--footer-earth-size);
-  right: calc(var(--footer-icon-center-inset) - var(--footer-icon-size) / 2);
+  right: calc(var(--space-icon-center) - var(--footer-icon-size) / 2);
 }
 
-/* 火箭与地球共用靠内距离，保持中心竖直对齐。 */
+/* 目录与火箭共用底部净空。短窗口收起火箭，目录仍可滚动。 */
+.page-tools {
+  --rocket-bottom: max(8.8rem, var(--rocket-footer-clearance, 0px));
+  --toc-bottom: calc(var(--rocket-bottom) + 108px);
+}
+#toc {
+  position: fixed;
+  z-index: 20;
+  box-sizing: border-box;
+  padding: 1rem;
+  overflow-y: auto;
+  --toc-top: clamp(1rem, 100vh - 610px, 9rem);
+  top: var(--toc-top);
+  max-height: calc(100vh - var(--toc-top) - var(--toc-bottom));
+}
+#toc h3 { margin: 0 0 .7rem; font-size: 1.35rem; line-height: 1.3; }
+#toc-list { border-left: 1px solid #e0e4e8; }
+#toc-list a {
+  display: block;
+  padding: .45rem .7rem;
+  margin-left: -1px;
+  border-left: 2px solid transparent;
+  color: #606873;
+  font-size: .9rem;
+  line-height: 1.4;
+  text-decoration: none;
+  border-radius: 0 5px 5px 0;
+  transition: background-color .15s, color .15s;
+}
+#toc-list a.toc-subsection { padding-left: 1.35rem; }
+#toc-list a:hover { background: #f2f5f7; color: #286b93; }
+#toc-list a[aria-current="location"] {
+  border-left-color: #286b93;
+  background: #edf3f7;
+  color: #286b93;
+  font-weight: 600;
+}
+#toc-list a:focus-visible { outline: 2px solid #286b93; outline-offset: 2px; }
+
+#main h1, #main h2 { scroll-margin-top: 1.5rem; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #toc-list a { transition: none; }
+}
+@media (max-height: 600px) {
+  #rocket { display: none; }
+  .page-tools { --toc-bottom: 1rem; }
+}
+
 #rocket {
   position: fixed;
   z-index: 1000;
-  right: calc(10rem + var(--space-icon-inward-shift));
-  bottom: max(8.8rem, var(--rocket-footer-clearance, 0px));
+  right: calc(var(--space-icon-center) - 23px);
+  bottom: var(--rocket-bottom);
   text-align: center;
   cursor: url("/images/rocket-cursor.svg") 12 1, pointer;
   border: 0;
@@ -208,12 +241,12 @@
 }
 
 /* 与火箭使用同一断点：1400px 及以下不显示装饰图，保留原有小屏页脚高度。 */
-@media screen and (max-width: 1400px) {
+@media not all and (min-width: 1401px) {
   .footer-wrap {
     min-height: 0;
   }
 
-  #rocket, .footer-space-icon {
+  .page-tools, .footer-space-icon {
     display: none;
   }
 }
@@ -229,9 +262,7 @@
   padding-left: calc(var(--profile-column-width) + var(--page-column-gap)); /* 跳过左侧信息栏。 */
 }
 
-/* 版权文字与官方徽章并排，空间不足时自然换行；窄屏也保留徽章。 */
-.footer-wrap .footer-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; }
-.footer-wrap .footer-meta h6 { flex: 1 1 400px; min-width: 0; margin: 0; }
+.footer-wrap .footer-meta h6 { margin: 0; }
 
 /* 有左栏的窗口：两栏模式也向屏幕中心补偿，但左侧至少保留20px。
  * 较窄窗口不能同时做到固定正文宽度、侧栏完整和精确居中，优先避免溢出。
@@ -257,9 +288,7 @@
   }
 }
 
-/* 宽屏三栏模式：1401px 及以上显示右侧目录。
- * 隐藏目录的对应断点在 _includes/toc.html（max-width:1400px），修改时两处要同步。
- */
+/* 宽屏三栏模式：与 page-tools.js 共用 1401px 断点。 */
 @media screen and (min-width: 1401px) {
   .page-with-toc {
     /* 三栏总宽度：在两栏布局基础上加入目录宽度和目录间距。 */
@@ -277,18 +306,11 @@
   }
 
   .page-with-toc #toc {
-    /* 目录的纵向位置继承 _includes/toc.html 的 top:9rem。
-     * 可在此增加 top:8rem 等值覆盖；数值越大，目录越靠下。
-     * 框内边距、背景和边框也在 toc.html，可在此按需覆盖。
-     */
-    display: block;
-    box-sizing: border-box;
     width: var(--contents-column-width);
     /* 目录先对齐同一居中框架，再按 --contents-right-shift 右移。
      * 最小窗口边距20px，避免较窄的桌面窗口将目录挤出屏幕。
      */
     right: max(20px, calc(max(var(--page-gutter), (100% - var(--page-shell-width)) / 2) - var(--page-center-shift) - var(--contents-right-shift)));
-    max-height: calc(100vh - 10rem); /* 目录最大高度；内容超出后在框内滚动。 */
   }
 }
 
@@ -342,7 +364,7 @@
   }
 
   #main > .article-author-top,
-  .page-with-toc #toc {
+  .page-tools {
     display: none;
   }
 

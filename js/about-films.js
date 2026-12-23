@@ -88,7 +88,6 @@
     else expose(59.25);
   }
 
-  film.closest('.about-films').classList.add('can-animate');
   if (!visible) {
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;

@@ -20,7 +20,7 @@
   border-radius: 10px;
 }
 .about-film__art > svg { display: block; width: 100%; }
-.about-films:not(.can-animate) .about-film__art * { animation: none !important; }
+/* 脚本就绪前暂停在第一帧，不先显示静态夜景。 */
 .about-film:not(.is-playing) .about-film__art * { animation-play-state: paused !important; }
 @media (max-width: 600px) {
   .about-film__art { margin-inline: -8px; border-radius: 7px; }

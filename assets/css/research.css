@@ -1,7 +1,6 @@
 /* Research-only styles. Themes always form one vertical column. */
 .research-page {
   --research-accent: #286b93;
-  --research-line: rgba(128, 128, 128, 0.25);
   line-height: 1.65;
 }
 
@@ -26,10 +25,6 @@
 }
 
 .research-page .research-theme {
-  padding: 1.5rem;
-  border: 1px solid var(--research-line);
-  border-radius: 20px;
-  background: rgba(128, 128, 128, 0.035);
   scroll-margin-top: 6rem;
 }
 
@@ -63,7 +58,7 @@
 .research-page .research-animation-slot {
   min-height: 180px;
   margin: 1.35rem 0;
-  border: 1px dashed var(--research-line);
+  border: 1px dashed var(--card-line);
   border-radius: 14px;
   background: rgba(128, 128, 128, 0.025);
 }
@@ -162,7 +157,7 @@ html:has(.research-viewer[open]) { overflow: hidden; }
   list-style: none;
   margin: 0;
   padding: 1rem 0;
-  border-top: 1px solid var(--research-line);
+  border-top: 1px solid var(--card-line);
 }
 
 .research-page .research-paper:last-child {
@@ -171,6 +166,8 @@ html:has(.research-viewer[open]) { overflow: hidden; }
 
 .research-page .research-paper-meta {
   display: flex;
+  margin-bottom: 0.4rem;
+  font-family: Arial, sans-serif;
   align-items: baseline;
   flex-wrap: wrap;
   gap: 0.35rem 0.85rem;
@@ -183,13 +180,27 @@ html:has(.research-viewer[open]) { overflow: hidden; }
 }
 
 .research-page .research-papers summary {
-  display: list-item;
+  display: flex;
+  align-items: center;
+  gap: .4em;
   padding: 0.7rem 0;
   color: var(--research-accent);
   font-family: Arial, sans-serif;
   font-size: 0.95rem;
   cursor: pointer;
-  list-style-position: inside;
+  list-style: none;
+}
+.research-papers summary::-webkit-details-marker { display: none; }
+.research-papers summary::before {
+  content: "";
+  width: .7em;
+  height: .7em;
+  background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+              linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
+}
+.research-papers[open] summary::before { background-size: 100% 1.5px, 1.5px 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .research-papers summary::before { transition: background-size .16s ease; }
 }
 
 .research-page .research-papers summary:hover {
@@ -201,11 +212,6 @@ html:has(.research-viewer[open]) { overflow: hidden; }
   outline: 2px solid var(--research-accent);
   outline-offset: 3px;
   border-radius: 4px;
-}
-
-.research-page .research-paper-meta {
-  margin-bottom: 0.4rem;
-  font-family: Arial, sans-serif;
 }
 
 .research-page .research-paper h3 {
@@ -233,10 +239,6 @@ html:has(.research-viewer[open]) { overflow: hidden; }
 @media (max-width: 600px) {
   .research-page .research-animation-labels { top: 12px; left: 10px; font-size: clamp(11px, 3.3vw, 15px); }
   .figure-toggle { top: 3px; right: 3px; width: 36px; height: 36px; }
-  .research-page .research-theme {
-    padding: 1rem;
-    border-radius: 16px;
-  }
 
   .research-page .research-theme-heading h2 {
     font-size: 1.35rem;

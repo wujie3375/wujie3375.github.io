@@ -1,22 +1,23 @@
 (() => {
-  const header = document.querySelector('.navigation-wrapper');
-  const nav = header.querySelector('nav');
+  const nav = document.querySelector('.top-navigation nav');
   const current = nav.querySelector('[aria-current="page"]');
   if (!current) return;
-  const line = document.createElement('span');
-  line.className = 'nav-indicator';
-  header.append(line);
+  const line = current.querySelector('.nav-indicator');
   function mark(link, animate = true) {
     // 布局变化时直接对齐，避免旧位置在窄屏上短暂撑宽页面。
     line.style.transition = animate ? '' : 'none';
     const box = link.getBoundingClientRect();
-    const origin = header.getBoundingClientRect();
-    line.style.width = box.width + 'px';
+    const origin = current.getBoundingClientRect();
+    line.style.width = link === current ? '' : box.width + 'px';
     line.style.transform = 'translate(' + (box.left - origin.left) + 'px,' +
-      (box.bottom - origin.top + 4) + 'px)';
+      (box.bottom - origin.bottom) + 'px)';
   }
-  const reset = () => mark(nav.querySelector('a:focus-visible') || current);
-  const align = () => mark(nav.querySelector('a:focus-visible') || current, false);
+  const activeLink = () => nav.querySelector('a:focus-visible') || current;
+  const reset = () => mark(activeLink());
+  const align = () => {
+    const hovered = matchMedia('(hover: hover)').matches && nav.querySelector('a:hover');
+    mark(hovered || activeLink(), false);
+  };
   nav.querySelectorAll('a').forEach(link => {
     link.addEventListener('pointerenter', e => {
       if (e.pointerType !== 'touch') mark(link);
@@ -26,7 +27,9 @@
   nav.addEventListener('pointerleave', reset);
   nav.addEventListener('focusout', () => requestAnimationFrame(reset));
   window.addEventListener('resize', align);
-  window.addEventListener('pageshow', align);
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) align();
+  });
   document.fonts.ready.then(align);
   align();
 })();

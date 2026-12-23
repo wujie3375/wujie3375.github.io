@@ -64,7 +64,10 @@
   @keyframes bh-lamps { 0%,100% { opacity:.25; } 20.25%,88.1875% { opacity:.96; } }
   @keyframes bh-water { 0%,100% { opacity:.40; transform:translateX(-.8px); } 25%,72% {opacity:.9;transform:translateX(1px);} 50%,90% {opacity:.52;transform:translateX(-.8px);} }
 </style>
-<noscript><style>.bh-trail-window foreignObject { background: url('/images/about-sky.svg') center / contain no-repeat; }</style></noscript>
+<noscript><style>
+  .bh-film * { animation: none !important; }
+  .bh-trail-window foreignObject { background: url('/images/about-sky.svg') center / contain no-repeat; }
+</style></noscript>
 <script type="application/json" id="bh-catalogue">{{ site.data.about_sky | jsonify }}</script>
 {%- assign print_caption = 'Hold still. Earth will do the rest.' -%}
 {%- assign bh_formats = 'wide,small' | split: ',' -%}

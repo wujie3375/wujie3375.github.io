@@ -102,7 +102,6 @@ exclude:
   - "Rakefile"
   - "Rakefile.rb"
   - "tmp"
-  - "less"
   - "minimal-mistakes.sublime-project"
   - "minimal-mistakes.sublime-workspace"
   # 保留工程文件，但不把开发服务器、测试和文档发布到网页。
