@@ -54,8 +54,8 @@
 {% if site.owner.avatar == 'wujie25.jpg' %}
 <link rel="preload" as="image" href="/images/wujie25-816.webp" media="(min-width: 1000px)">
 {% endif %}
-{% assign shared_styles = 'main,layout,profile' | split: ',' %}
-{% assign styles = shared_styles | concat: page.styles %}
+{% assign styles = 'main,layout,profile' | split: ',' %}
+{% if page.styles %}{% assign styles = styles | concat: page.styles %}{% endif %}
 {% for name in styles %}
   {% assign path = '/assets/css/' | append: name | append: '.css' %}
   {% assign stylesheet = site.static_files | where: 'path', path | first %}
