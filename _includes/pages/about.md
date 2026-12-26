@@ -66,9 +66,31 @@
 ---
 
 <div class="about-easter-egg" id="physics-formulas" markdown="0">
-  \[\sum_{n=1}^{\infty}\frac{1}{n}=1+\frac{1}{2}+\frac{1}{3}+\frac{1}{4}+\frac{1}{5}+\cdots=\infty\]
+  <div class="series-formula">\[\sum_{n=1}^{\infty}\frac{1}{n}=1+\frac{1}{2}+\frac{1}{3}+\frac{1}{4}+\frac{1}{5}+\cdots=\infty\]</div>
   <p>Smaller terms. Bigger sums.</p>
 </div>
-<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script>
+(() => {
+  const formula = document.querySelector('.series-formula');
+  formula.classList.add('pending');
+  function load() {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js';
+    function fallback() {
+      formula.textContent = '∑ 1/n = 1 + 1/2 + 1/3 + 1/4 + 1/5 + ⋯ = ∞';
+      formula.classList.remove('pending');
+    }
+    script.onerror = fallback;
+    script.onload = () => MathJax.startup.promise.then(() => formula.classList.remove('pending'), fallback);
+    document.head.append(script);
+  }
+  if (!('IntersectionObserver' in window)) return load();
+  new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    load();
+  }, {rootMargin: '1000px 0px'}).observe(formula);
+})();
+</script>
 
 </div>

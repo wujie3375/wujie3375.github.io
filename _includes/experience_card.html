@@ -7,7 +7,8 @@
   <span class="experience-timeline__date-end">{{ range.last }}{% if entry.expected %}{% if lang == 'zh' %}<small>（预计）</small>{% else %} <small>(expected)</small>{% endif %}{% endif %}</span>
 </div>
 <div class="experience-card">
-  <img class="experience-card__logo" src="{{ entry.logo | relative_url }}" alt="">
+  <img class="experience-card__logo" src="{{ entry.logo | relative_url }}" alt="" loading="lazy"
+       decoding="async" width="{{ entry.width }}" height="{{ entry.height }}">
   <div class="experience-card__body">
     <div class="experience-card__header"><span class="experience-card__title">{{ info.school }}</span></div>
     <p class="experience-card__degree">{{ info.degree }}</p>

@@ -7,6 +7,21 @@ import {jsDir} from './paths.mjs';
 
 export const entries=['moving-sources','waveform-modeling','modified-gravity','gw-backgrounds'];
 
+// 从第一幅动画的入口追踪主场景及其静态依赖，不牵连后面三个场景。
+export function firstSceneFiles(outputs) {
+  const entry=Object.keys(outputs).find(key=>path.basename(key)==='moving-sources.js');
+  const scene=outputs[entry].imports.find(item=>item.kind==='dynamic-import');
+  const files=new Set();
+  function visit(key) {
+    if(files.has(key))return;
+    files.add(key);
+    for(const item of outputs[key].imports)
+      if(!item.external && item.kind==='import-statement')visit(item.path);
+  }
+  visit(scene.path);
+  return [...files].map(key=>path.basename(key));
+}
+
 // 仅匹配本项目 esbuild 输出的哈希分块及对应版权文件，不清空 dist。
 export function staleChunks(existing, outputs) {
   const keep=new Set(outputs.map(file=>path.basename(file.path)));
@@ -70,6 +85,9 @@ export async function buildWebAnimations() {
     files:javascript.map(file=>({name:path.basename(file.path),bytes:file.contents.length,gzipBytes:gzipSync(file.contents).length})),
     metafile:result.metafile};
   await writeFile(path.join(scratch,'report.json'),JSON.stringify(report,null,2));
+  const dataDir=path.resolve(jsDir,'../_data');
+  await mkdir(dataDir,{recursive:true});
+  await writeFile(path.join(dataDir,'animation_preloads.json'),JSON.stringify(firstSceneFiles(result.metafile.outputs),null,2)+'\n');
   const stale=staleChunks(await readdir(outdir,{withFileTypes:true}),files);
   for(const file of stale) await unlink(path.join(outdir,file.name));
   if(stale.length) console.log(`Removed ${stale.length} obsolete animation build files.`);

@@ -8,7 +8,13 @@
   {% include umami_analytics.html %}
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% if page.lang == 'zh' %}吴洁 · {% endif %}Jie Wu · {{ t.discipline }}</title>
-  <link rel="icon" href="/images/favicon-256.png" type="image/png">
+  {% include favicon.html %}
+  {% comment %}预加载与下方背景共用断点，每个视口只请求一个版本。{% endcomment %}
+  {% assign compact = '((max-width: 1908px) and (max-height: 1068px) and (max-resolution: 1dppx)) or ((max-width: 948px) and (max-height: 528px) and (max-resolution: 2dppx))' %}
+  {% assign portrait = '(max-aspect-ratio: 3/4)' %}
+  <link rel="preload" as="image" href="/images/home-1920.webp" media="{{ compact }}" fetchpriority="high">
+  <link rel="preload" as="image" href="/images/home-portrait.avif" type="image/avif" media="{{ portrait }} and (not ({{ compact }}))" fetchpriority="high">
+  <link rel="preload" as="image" href="/images/home.avif" type="image/avif" media="not ({{ portrait }} or ({{ compact }}))" fetchpriority="high">
   <script>
     try {
       if (!sessionStorage.getItem('home-seen')) {
@@ -40,13 +46,15 @@
       background-image: image-set(url('/images/home.avif') type('image/avif'), url('/images/home.jpg') type('image/jpeg'));
       z-index: -1;
     }
-    @media (max-width: 1908px) and (max-height: 1068px) and (max-resolution: 1dppx),
-           (max-width: 948px) and (max-height: 528px) and (max-resolution: 2dppx) {
-      body::before { background-image: url('/images/home-1920.webp'); }
+    @media {{ portrait }} {
+      /* 竖版从原图左右裁去 976 和 624 px，保留 61% 的锚点及原始高度。 */
+      body::before {
+        background-position: 61% center;
+        background-image: image-set(url('/images/home-portrait.avif') type('image/avif'), url('/images/home.jpg') type('image/jpeg'));
+      }
     }
-    @media (max-aspect-ratio: 3/4) {
-      /* 竖屏保留右侧黑洞，避免主体被居中裁掉。 */
-      body::before { background-position: 61% center; }
+    @media {{ compact }} {
+      body::before { background-image: url('/images/home-1920.webp'); }
     }
     h1 {
       font-size: clamp(46px, 8vh, 74px);

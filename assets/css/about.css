@@ -263,8 +263,8 @@
 @media screen {
   [data-theme="dark"] .experience-timeline { --timeline-line: #526579; }
   [data-theme="dark"] .experience-card__logo { background: #dce3ea; border-radius: 50%; }
-  [data-theme="dark"] .experience-card__logo[src$="/cwnu.png"] { filter: saturate(.78) brightness(.94); }
-  [data-theme="dark"] .experience-card__logo[src$="/ucas.png"] {
+  [data-theme="dark"] .experience-card__logo[src$="/cwnu.webp"] { filter: saturate(.78) brightness(.94); }
+  [data-theme="dark"] .experience-card__logo[src$="/ucas.webp"] {
     background: transparent;
     outline: 1px solid #97aabb;
     outline-offset: -1px;
@@ -303,6 +303,9 @@
   text-align: center;
   margin-top: 1.5em;
 }
+/* 按现有 MathJax 公式的行高和下边距占位，不影响排版完成后的样式。 */
+.series-formula.pending { visibility: hidden; height: 3.49em; margin-bottom: 1.13em; }
+:lang(zh) .series-formula.pending { height: 3.77em; margin-bottom: 1.22em; }
 .about-easter-egg mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding-block: .2em; }
 .about-page .about-easter-egg p {
   margin: 1rem 0 0;
@@ -311,6 +314,7 @@
 }
 
 @media (max-width: 350px) {
+  .about-easter-egg .series-formula.pending { height: 2.63em; margin-bottom: .85em; }
   .about-easter-egg mjx-container[display="true"] {
     font-size: .85em !important;
   }

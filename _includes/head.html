@@ -62,5 +62,11 @@
   <link rel="stylesheet" href="{{ path | relative_url }}?v={{ stylesheet.modified_time | date: '%s' }}">
 {% endfor %}
 
-<link rel="icon" href="/images/favicon-256.png" type="image/png">
+{% if page.styles contains 'research' and jekyll.environment != 'development' %}
+  {% for file in site.data.animation_preloads %}
+  <link rel="modulepreload" href="{{ '/js/dist/' | append: file | relative_url }}">
+  {% endfor %}
+{% endif %}
+
+{% include favicon.html %}
 <link rel="apple-touch-icon" href="/images/fav.png">

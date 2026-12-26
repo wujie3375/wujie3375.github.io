@@ -3,7 +3,18 @@ import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {mountAnimation} from '../../animation-loader.js';
 import {loadShader} from '../../shader-loader.js';
-import {shaderModuleSource,staleChunks} from '../scripts/build-web.mjs';
+import {firstSceneFiles,shaderModuleSource,staleChunks} from '../scripts/build-web.mjs';
+
+test('Only preload the first scene and its static imports, once per chunk',()=>{
+  const dependency=(path,kind='import-statement')=>({path,kind});
+  const files=firstSceneFiles({
+    'dist/moving-sources.js':{imports:[dependency('dist/first.js','dynamic-import')]},
+    'dist/first.js':{imports:[dependency('dist/three.js'),dependency('dist/base.js'),dependency('later.js','dynamic-import')]},
+    'dist/three.js':{imports:[dependency('dist/base.js')]},
+    'dist/base.js':{imports:[]}
+  });
+  assert.deepEqual(files,['first.js','three.js','base.js']);
+});
 
 test('Release cleanup keeps current chunks, licenses, directories and unrelated files',()=>{
   const names=['shared-main-1234ABCD.js','shared-chunk-ABCD1234.js','shared-chunk-ABCD1234.js.LEGAL.txt'];
