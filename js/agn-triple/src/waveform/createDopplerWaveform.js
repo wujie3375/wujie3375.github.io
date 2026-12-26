@@ -1,4 +1,5 @@
 import {glowColor,waveformMetrics} from '../config/waveformStyle.js';
+import {animationDebug} from '../scene/frameClock.js';
 
 export function createDopplerWaveform(canvas,model,v){
   const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas 2D is unavailable');
@@ -6,6 +7,8 @@ export function createDopplerWaveform(canvas,model,v){
   const neutral=rgb(v.waveformColor),blue=rgb(v.approachingColor),red=rgb(v.recedingColor);
   const history=new Float64Array(v.waveformSamples+1);
   const glow=glowColor(v.waveformGlowColor);
+  canvas.dataset.windowSeconds=String(v.waveformVisibleWindow);
+  canvas.dataset.scrollDirection='left-to-right';
   let width=1,height=1,ratio=1,frame=0,style;
   return {resize(w,h,pixelRatio){
       width=w;height=h;ratio=pixelRatio;style=waveformMetrics(canvas,ratio);
@@ -36,10 +39,9 @@ export function createDopplerWaveform(canvas,model,v){
       ctx.fillStyle=gradient;ctx.shadowColor='#d8edff';
       ctx.beginPath();ctx.arc(left,center-amp*state.signal.strain,v.penRadius,0,2*Math.PI);ctx.fill();
       ctx.restore();
-      if(frame++%15)return;
+      if(!animationDebug||frame++%15)return;
       canvas.dataset.cycleTime=state.t.toFixed(4);
       canvas.dataset.sourceFrequency=state.signal.source.toFixed(6);canvas.dataset.observedFrequency=state.signal.observed.toFixed(6);
       canvas.dataset.betaLOS=state.signal.beta.toFixed(8);canvas.dataset.dopplerVisualBoost=model.dopplerVisualBoost.toFixed(3);
-      canvas.dataset.windowSeconds=String(v.waveformVisibleWindow);canvas.dataset.scrollDirection='left-to-right';
     }};
 }

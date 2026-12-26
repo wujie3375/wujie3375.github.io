@@ -1,7 +1,6 @@
 (() => {
   const film = document.getElementById('film-bluehour');
   if (!film) return;
-  const sky = JSON.parse(document.getElementById('bh-catalogue').textContent);
   const colors = ['#c5d5ff','#dde6ff','#f4f1ed','#e6d3c2','#dbbaa7'];
   const rad = Math.PI / 180;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -22,6 +21,7 @@
   }
 
   function prepare() {
+    const sky = JSON.parse(document.getElementById('bh-catalogue').textContent);
     const scene = film.querySelector(small.matches ? '.bh-small' : '.bh-wide');
     bands = ['bright','medium','faint'].map((name,i) => ({
       points: layer(scene.querySelector('canvas.bh-points.bh-' + name)),
@@ -80,6 +80,11 @@
 
   function sync() {
     cancelAnimationFrame(frame);
+    // 保留静态首帧，跨页过渡完成后再创建星轨画布并启动原有时钟。
+    if (!bands && visible && document.activeViewTransition) {
+      document.activeViewTransition.finished.then(sync);
+      return;
+    }
     const play = visible && !document.hidden && !motion.matches;
     film.classList.toggle('is-playing', play);
     if (!visible || document.hidden) return;

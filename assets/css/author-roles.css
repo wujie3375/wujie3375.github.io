@@ -3,13 +3,45 @@
 .author-role {
   display: inline-flex;
   align-items: center;
-  padding: .1rem .55rem;
+  padding: 1px 9px;
+  border: 1px solid;
   border-radius: 999px;
-  font: .73rem/1.5 Arial, sans-serif;
+  font: 500 14px/1.4 Arial, sans-serif;
   white-space: nowrap;
 }
 /* 一作：灰蓝；共一：灰绿；通讯：淡红；合作：中性灰。 */
-.author-role--first { color: #286b93; background: #eaf2f7; }
-.author-role--co-first { color: #476d64; background: #eef4f1; }
-.author-role--corresponding { color: #99565d; background: #faeeee; }
-.author-role--co-author { color: #626b74; background: #eef0f2; }
+.author-role--first { color: #155783; background: #d9ecfc; border-color: #a7cded; }
+.author-role--co-first { color: #215e50; background: #d9f1e8; border-color: #a3d5c3; }
+.author-role--corresponding { color: #893f4a; background: #fbe2e5; border-color: #edb7be; }
+.author-role--co-author { color: #495665; background: #e5eaf0; border-color: #c9d2dc; }
+/* 分隔线只在两项的间隙内显示；arXiv 换行时，行首外的线自动裁掉。 */
+:is(.paper-card__links, .research-paper-details) {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: .9em;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}
+:is(.paper-card__links, .research-paper-details) > span + span { position: relative; }
+:is(.paper-card__links, .research-paper-details) > span + span::before {
+  content: "";
+  position: absolute;
+  left: -.45em;
+  top: .34em;
+  height: 1em;
+  border-left: 1px solid var(--muted);
+}
+@media screen {
+  [data-theme="dark"] .author-role { border-color: color-mix(in srgb, currentColor 30%, transparent); }
+  [data-theme="dark"] .author-role--first { color: #a9daff; background: #1c4566; }
+  [data-theme="dark"] .author-role--co-first { color: #ade9d2; background: #183e34; }
+  [data-theme="dark"] .author-role--corresponding { color: #ffc4c8; background: #502a34; }
+  [data-theme="dark"] .author-role--co-author { color: #d0d4da; background: #35393f; }
+  [data-theme="dark"] :is(.paper-card__title, .research-paper h3) { color: #e8edf4; }
+  [data-theme="dark"] :is(.paper-card__date, .paper-card__number, .research-paper-meta) { color: #a2b0c0; }
+  [data-theme="dark"] :is(.paper-card__links, .research-paper-details) {
+    color: #aab7c6;
+    --publication-accent: #91c7ef;
+    --research-accent: #91c7ef;
+  }
+}

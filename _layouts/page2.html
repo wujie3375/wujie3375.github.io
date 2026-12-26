@@ -1,13 +1,22 @@
 <!DOCTYPE html>
 <!-- 这个是主页封面 -->
-<html lang="en">
+<html lang="{% if page.lang == 'zh' %}zh-CN{% else %}en{% endif %}">
 <head>
+{% include language-head.html %}
   <meta charset="UTF-8">
   {% include page-transition.html %}
   {% include umami_analytics.html %}
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Jie Wu · Gravitational-Wave Physics</title>
+  <title>{% if page.lang == 'zh' %}吴洁 · {% endif %}Jie Wu · {{ t.discipline }}</title>
   <link rel="icon" href="/images/favicon-256.png" type="image/png">
+  <script>
+    try {
+      if (!sessionStorage.getItem('home-seen')) {
+        sessionStorage.setItem('home-seen', '1');
+        document.documentElement.classList.add('intro');
+      }
+    } catch { /* Storage disabled: skip the entrance. */ }
+  </script>
   <style>
     body {
       display: flex;
@@ -28,17 +37,23 @@
       position: fixed;
       inset: -6px;
       background: url('/images/home.jpg') center / cover no-repeat;
+      background-image: image-set(url('/images/home.avif') type('image/avif'), url('/images/home.jpg') type('image/jpeg'));
       z-index: -1;
     }
     @media (max-width: 1908px) and (max-height: 1068px) and (max-resolution: 1dppx),
            (max-width: 948px) and (max-height: 528px) and (max-resolution: 2dppx) {
       body::before { background-image: url('/images/home-1920.webp'); }
     }
+    @media (max-aspect-ratio: 3/4) {
+      /* 竖屏保留右侧黑洞，避免主体被居中裁掉。 */
+      body::before { background-position: 61% center; }
+    }
     h1 {
       font-size: clamp(46px, 8vh, 74px);
       letter-spacing: -.035em;
       margin: 0;
     }
+    h1 small { font-size: .52em; font-weight: 500; letter-spacing: 0; color: #e4edf5; }
     .discipline {
       font-size: clamp(17px, 4.5vw, 24px);
       letter-spacing: .03em;
@@ -59,26 +74,24 @@
       display: inline-block;
       padding: clamp(9px, 1.35vh, 14px) 24px;
       min-width: 6.5em;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid #ffffff40;
       border-radius: 18px;
       text-align: center;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.10));
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.35),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.08),
-        0 10px 28px rgba(0, 0, 0, 0.18);
-      backdrop-filter: blur(10px) saturate(140%);
-      -webkit-backdrop-filter: blur(10px) saturate(140%);
-      transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease, opacity 0.22s ease;
+      background: linear-gradient(#ffffff16, #ffffff05), #0a121cc4;
+      box-shadow: inset 0 1px #ffffff17;
+      transition: background-color .18s, border-color .18s;
     }
-    li a:hover {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.14));
-      border-color: rgba(255, 255, 255, 0.18);
-      transform: translateY(-1px) scale(1.01);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.42),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.10),
-        0 14px 34px rgba(0, 0, 0, 0.22);
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      li a {
+        background-color: #101a267d;
+        backdrop-filter: blur(12px) brightness(.72);
+        -webkit-backdrop-filter: blur(12px) brightness(.72);
+      }
+    }
+    li a:is(:hover,:focus-visible) { background-color: #314860bb; border-color: #c0eaff9e; }
+    li a:active { background-color: #122537; }
+    @media (prefers-reduced-transparency: reduce) {
+      li a { background: #18202c; backdrop-filter: none; -webkit-backdrop-filter: none; }
     }
     a:focus-visible {
       outline: 2px solid rgba(255, 255, 255, 0.95);
@@ -98,6 +111,8 @@
       color: #d2dce6;
       text-align: center;
     }
+    .credits { display: block; text-wrap: balance; }
+    .credits a, .credits span { white-space: nowrap; }
     .footer-text a:focus-visible {
       outline: 1px solid rgba(255, 255, 255, 0.95);
       outline-offset: 2px;
@@ -135,6 +150,24 @@
     }
     .chirp.playing::after { opacity: 1; }
     .chirp:is(:focus-visible,.playing) img { filter: drop-shadow(0 0 5px #9edcff99); }
+    @media (hover: hover) {
+      .chirp:hover:not(.playing)::before { clip-path: none; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      li a { transition: background-color .18s, border-color .18s, transform .12s; }
+      li a:active { transform: scale(.98); }
+      @keyframes arrive { from { opacity: 0; } }
+      @keyframes draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+      @keyframes hint { 50% { filter: drop-shadow(0 0 5px #a5dfff); } }
+      .intro body::before { animation: arrive .55s; }
+      .intro .chirp:not(.playing) { animation: draw .58s .08s ease-out backwards; }
+      .intro :is(h1,.discipline,li) { animation: arrive .32s .32s backwards; }
+      .intro li { animation-delay: calc(.46s + var(--i) * .08s); }
+      .intro body:focus-within * { animation: none; }
+    }
+    @media (hover: none) and (prefers-reduced-motion: no-preference) {
+      .intro .waveform-image { animation: hint .85s .65s; }
+    }
     @media (prefers-reduced-motion: reduce) {
       a { transition: none; transform: none !important; }
       .chirp::before, .chirp::after { display: none; }
@@ -144,30 +177,37 @@
       hr { margin: 10px auto; }
       .discipline { margin-bottom: 12px; }
     }
+    @media (orientation: landscape) and (max-height: 540px) {
+      ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+      li { margin: 0; }
+      li a { min-width: 2em; padding: 12px clamp(8px, 2vw, 18px); }
+    }
   </style>
 </head>
 <body>
-  <button class="chirp" type="button" aria-label="Play the GW150914 chirp (frequency-shifted template)">
+  {% include language-switch.html %}
+  <button class="chirp" type="button" aria-label="{{ t.chirp }}">
     <img src="/images/waveform-3140.webp" alt="" class="waveform-image" width="3140" height="348" style="height:auto">
   </button>
   <audio preload="none" src="/assets/GW150914_template_shifted.wav"></audio>
   <hr>
   <div style="text-align: center;">
-    <h1>Jie Wu</h1>
-    <p class="discipline">Gravitational-Wave Physics</p>
+    <h1>{% if page.lang == 'zh' %}吴洁 <small>Jie Wu</small>{% else %}Jie Wu{% endif %}</h1>
+    <p class="discipline">{{ t.discipline }}</p>
     <ul>
       {% for link in site.links %}
-      <li><a href="{{ link.url | relative_url }}">{{ link.title }}</a></li>
+      <li style="--i:{{ forloop.index0 }}"><a {% if link.title == 'CV' %}data-cv {% endif %}href="{{ link.url | relative_url }}{% unless link.title == 'CV' %}/{% if lang == 'zh' %}zh{% endif %}{% endunless %}">{{ t.nav[link.title] }}</a></li>
       {% endfor %}
     </ul>
   </div>
   <hr>
   <div class="footer-text">
     &copy; 2024-{{ site.time | date: '%Y' }} {{ site.owner.name }}.
-    <a href="https://pages.github.com/" target="_blank">Published with GitHub Pages.</a>
-    <a href="https://www.ligo.caltech.edu/image/ligo20170601a" target="_blank">Image source: LIGO Laboratory.</a>
-    <a href="https://gwosc.org/audio/">Audio: GWOSC</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).
+    <span class="credits"><a href="https://pages.github.com/">GitHub Pages</a> ·
+      <a href="https://www.ligo.caltech.edu/image/ligo20170601a">LIGO Laboratory</a> ·
+      <span><a href="https://gwosc.org/audio/">GWOSC</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</span></span>
   </div>
+  {% include cv-picker.html %}
   <script src="/js/home.js"></script>
 </body>
 </html>

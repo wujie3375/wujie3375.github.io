@@ -5,7 +5,7 @@ import {createBinarySystem} from './objects/createBinarySystem.js';
 import {updateBinarySystem} from './animation/updateBinarySystem.js';
 import {createWaveform} from './waveform/createWaveform.js';
 import {renderPixelRatio} from '../../agn-triple/src/scene/renderSize.js';
-import {createFrameClock} from '../../agn-triple/src/scene/frameClock.js';
+import {animationDebug,createFrameClock} from '../../agn-triple/src/scene/frameClock.js';
 
 export async function startWaveformAnimation(source,signal,p=parameters,v=visual,a=appearance) {
   if(!source||!signal) return;
@@ -32,8 +32,8 @@ export async function startWaveformAnimation(source,signal,p=parameters,v=visual
     objects.radiation.updateView(camera,source.height);
     objects.ripple.material.uniforms.uViewWorld.value.copy(camera.position).normalize();
     objects.ripple.material.uniforms.uScreenHeight.value=source.height;
-    renderer.render(objects.scene,camera);waveform.draw(state);renderedFrames++;
-    if(renderedFrames%15===0||reduced.matches) {
+    renderer.render(objects.scene,camera);waveform.draw(state);
+    if(animationDebug && (++renderedFrames%15===0||reduced.matches)) {
       source.dataset.stage=state.stage;source.dataset.cycleTime=state.t.toFixed(4);
       source.dataset.separation=state.separation.toFixed(6);source.dataset.signalFrequency=state.signal.frequency.toFixed(6);
       source.dataset.signalPhase=state.signal.phase.toFixed(6);source.dataset.finalOpacity=state.blend.toFixed(6);
@@ -60,7 +60,11 @@ export async function startWaveformAnimation(source,signal,p=parameters,v=visual
   function tick(timestamp){
     frame=0;if(!visible||document.hidden||reduced.matches)return;
     if(!frameDue(timestamp,!last)){frame=requestAnimationFrame(tick);return;}
-    if(last){const dt=(timestamp-last)/1000;activeSeconds+=dt;elapsed+=Math.min(dt,0.1);}
+    if(last){
+      const dt=(timestamp-last)/1000;
+      if(animationDebug)activeSeconds+=dt;
+      elapsed+=Math.min(dt,0.1);
+    }
     last=timestamp;draw();frame=requestAnimationFrame(tick);
   }
   function sync(){

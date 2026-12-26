@@ -1,6 +1,9 @@
+# date / sortable_date：优先正式发表日，否则用 arXiv 首次提交日，不用接收日。
 # author_order：Jie Wu 的作者顺序（从 1 开始），同时用于作者高亮。
 # author_order 对应作者名后的 * 表示通讯，† 表示共同一作；排序为 1、带 * 或带 † 均归入“我的文章”。
 # 研究页、发表页、统计图和筛选共用 _includes/paper_role.html；共一优先于排序 1，通讯身份可叠加。
+# title / journal：按论文原文填写，中英文页面共用。keywords 仅用于检索。
+# lang：题名、署名和期刊的原文语言，默认 en，中文论文填 zh-CN。
 # aliases：沿用 Obsidian 的简称；研究分类通过这些简称关联论文。
 - year: 2026
   title: "Constraining Potential Third Bodies around Double White Dwarfs with Electromagnetic and Future Gravitational-Wave Observations"
@@ -14,8 +17,8 @@
   article_number: false
   arxiv: "2612.28502"
   aliases: ["DWD第三体"]
+  keywords: "双白矮星 第三天体 电磁观测 引力波"
   author_order: 1
-  etal: 4
 
 - year: 2026
   title: "Population Constraints on Cosmological Coupling and Gas Accretion from Binary Black Hole Mergers in GWTC-5.0"
@@ -29,8 +32,8 @@
   article_number: false
   arxiv: "2612.06749"
   aliases: ["LVK种群"]
+  keywords: "双黑洞种群 宇宙学耦合 气体吸积"
   author_order: 1
-  etal: 4
 
 - year: 2026
   title: "Repeated Gravitational-Wave Lensing from Binary Black Holes on Eccentric and Precessing Orbits around Spinning Supermassive Black Holes"
@@ -44,8 +47,8 @@
   article_number: false
   arxiv: "2611.20416"
   aliases: ["层级三体透镜"]
+  keywords: "重复引力透镜 层级三体 超大质量黑洞"
   author_order: 1
-  etal: 4
 
 - year: 2026
   title: "From Matched Black-Hole Scalar Charges to Gravitational-Wave Inspirals in a Massive Scalar–Gauss–Bonnet Effective Theory"
@@ -59,8 +62,8 @@
   article_number: false
   arxiv: "2611.14934"
   aliases: ["Massive sGB波形"]
+  keywords: "修正引力 有质量标量场 高斯博内"
   author_order: 1
-  etal: 4
 
 - year: 2026
   title: "A Unified AI Framework for Rapid and Accurate Waveform Generation of Compact Binary Coalescences"
@@ -74,8 +77,8 @@
   article_number: false
   arxiv: "2611.04713"
   aliases: ["统一AI波形"]
+  keywords: "人工智能 机器学习 波形生成 致密双星"
   author_order: 6
-  etal: 4
 
 - year: 2026
   title: "Constraining AGN Disk Properties with Gravitational Waves from Inspiraling Stellar-Mass Binary Black Holes in Hierarchical Triple Systems"
@@ -89,8 +92,8 @@
   article_number: false
   arxiv: "2609.00945"
   aliases: ["AGN气体盘"]
+  keywords: "活动星系核 吸积盘 气体吸积 层级三体"
   author_order: 1
-  etal: 4
 
 - year: 2026
   title: "Effects of solar wind plasma noise on stochastic gravitational wave background searches with a space based interferometer network"
@@ -104,8 +107,8 @@
   article_number: '083507'
   arxiv: "2607.05368"
   aliases: ["太阳风噪声"]
+  keywords: "太阳风 等离子体 随机引力波背景"
   author_order: 3
-  etal: 3
 
 - year: 2026
   title: "Tests of general relativity using analytic derivatives of parametrized post-Einsteinian gravitational waveforms within the Fisher-matrix framework"
@@ -119,8 +122,8 @@
   article_number: '1098'
   arxiv: "2607.04238"
   aliases: ["解析FIM计算"]
+  keywords: "解析导数 费舍尔矩阵 引力检验 参数化"
   author_order: 1
-  etal: 4
 
 - year: 2026
   title: "Constraining Kerr supermassive black hole properties using gravitational waves from inspiraling stellar-mass binary black holes"
@@ -134,8 +137,8 @@
   article_number: '124024'
   arxiv: "2606.12784"
   aliases: ["超大质量黑洞"]
+  keywords: "克尔黑洞 超大质量黑洞 移动源"
   author_order: 1
-  etal: 3
 
 - year: 2026
   title: "Identifiability of $g$ mode resonances in eccentric binary neutron stars with multidetector observations"
@@ -149,8 +152,8 @@
   article_number: '103011'
   arxiv: "2606.11959"
   aliases: ["g模共振"]
+  keywords: "中子星 共振 偏心 双中子星 多探测器"
   author_order: 2
-  etal: 3
 
 - year: 2026
   title: "Detection of multiband lensed gravitational waves from dark matter halos with deep learning"
@@ -164,8 +167,8 @@
   article_number: "103004"
   arxiv: "2511.09107"
   aliases: ["多波段透镜"]
+  keywords: "多波段 引力透镜 暗物质晕 深度学习"
   author_order: 2
-  etal: 3
 
 - year: 2026
   title: "Constraints and detection capabilities of GW polarizations with space-based detectors in different TDI combinations"
@@ -179,8 +182,8 @@
   article_number: '065017'
   arxiv: "2411.03631"
   aliases: ["TDI极化"]
+  keywords: "时间延迟干涉 引力波极化"
   author_order: 1
-  etal: 4
 
 - year: 2025
   title: "Conditional Autoencoder for Generating Binary Neutron Star Waveforms with Tidal and Precession Effects"
@@ -194,8 +197,8 @@
   article_number: "084016"
   arxiv: "2503.19512"
   aliases: ["潮汐进动波形"]
+  keywords: "双中子星 进动 潮汐 波形生成 机器学习"
   author_order: 2
-  etal: 3
 
 - year: 2025
   title: "Identification of Stochastic Gravitational Wave Backgrounds from Cosmic String Using Machine Learning"
@@ -209,8 +212,8 @@
   article_number: "064081"
   arxiv: "2502.11804"
   aliases: ["宇宙弦机器学习"]
+  keywords: "宇宙弦 随机引力波背景 机器学习"
   author_order: 7
-  etal: 3
 
 - year: 2026
   title: "Probing globular clusters using gravitational waves from inspiraling stellar-mass binary black holes in space-based detector"
@@ -224,8 +227,8 @@
   article_number: "stag1891"
   arxiv: "2508.04021"
   aliases: ["球状星团"]
+  keywords: "球状星团 双黑洞 移动源"
   author_order: 1
-  etal: 4
 
 - year: 2025
   title: "Effect of kick velocity on gravitational wave detection of binary black holes with space- and ground-based detectors"
@@ -239,23 +242,24 @@
   article_number: "024040"
   arxiv: "2502.13710"
   aliases: ["kick速度"]
+  keywords: "反冲速度 移动源 双黑洞"
   author_order: 1
-  etal: 3
 
 - year: 2025
   title: "Parallel manipulation of multiple ink droplets via near-infrared light on lubricant infused surface"
   subtitle: "(Responsible for data processing and visualization)"
+  subtitle_zh: "（负责数据处理与可视化）"
   authors: "Yalin Hu, Jie Wu, Haiyan Luo, Guanqi Su, Xiangxi Meng, Liyu Liu, Guo Chen*"
   date: "Jan 13, 2025"
   sortable_date: '2025-01-13'
   journal: "Appl. Phys. Lett."
-  journal_link: "https://pubs.aip.org/aip/apl/article/126/2/021602/3330590"
+  journal_link: "https://doi.org/10.1063/5.0241263"
   volume: "126"
   article_number: "021602"
   arxiv: false
   aliases: ["墨滴操控"]
+  keywords: "液滴 近红外"
   author_order: 2
-  etal: 3
 
 - year: 2024
   title: "Prospects of constraining on the polarizations of gravitational waves from binary black holes using space- and ground-based detectors"
@@ -269,8 +273,8 @@
   article_number: "084057"
   arxiv: "2407.13590"
   aliases: ["ppE极化约束"]
+  keywords: "引力波极化 空间探测器"
   author_order: 1
-  etal: 4
 
 - year: 2024
   title: "Comparison and application of different post-Newtonian models for inspiralling stellar-mass binary black holes with space-based GW detectors"
@@ -284,8 +288,8 @@
   article_number: "104014"
   arxiv: "2401.03113"
   aliases: ["不同阶PN模型"]
+  keywords: "后牛顿近似 波形建模"
   author_order: 1
-  etal: 4
 
 - year: 2023
   title: "Subtraction of the confusion foreground and parameter uncertainty of resolvable galactic binaries on the networks of space-based gravitational-wave detectors"
@@ -299,12 +303,13 @@
   article_number: "124047"
   arxiv: "2307.05568"
   aliases: ["前景噪声"]
+  keywords: "银河系双星 混淆前景 双白矮星"
   author_order: 1
-  etal: 4
 
 - year: 2023
   title: "Application of Newtonian approximate model to LIGO gravitational wave data processing"
   subtitle: "(Suggested by editors)"
+  subtitle_zh: "（编辑推荐）"
   authors: "Jie Wu, Jin Li*, Qing-Quan Jiang*"
   date: "Sep 1, 2023"
   sortable_date: '2023-09-01'
@@ -314,5 +319,5 @@
   article_number: "090401"
   arxiv: false
   aliases: ["牛顿近似"]
+  keywords: "牛顿近似 引力波数据分析"
   author_order: 1
-  etal: 4

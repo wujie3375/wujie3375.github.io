@@ -4,7 +4,7 @@ import {createScene} from './scene/createScene.js';
 import {updateSystem} from './animation/updateSystem.js';
 import {updateCamera} from './camera/cameraMotion.js';
 import {renderPixelRatio} from './scene/renderSize.js';
-import {createFrameClock} from './scene/frameClock.js';
+import {animationDebug,createFrameClock} from './scene/frameClock.js';
 import {createDopplerModel} from './waveform/dopplerModel.js';
 import {createDopplerWaveform} from './waveform/createDopplerWaveform.js';
 
@@ -32,8 +32,7 @@ export async function startAnimation(canvas,p=physical,v=visual) {
       if(object.material.uniforms?.uView)object.material.uniforms.uView.value.copy(camera.position).normalize();});
     renderer.render(objects.scene,camera);
     if(waveform){const state=doppler.state(elapsed);waveform.draw(reduced.matches?{...state,reveal:1,opacity:1}:state);}
-    renderedFrames++;
-    if(renderedFrames%30===0) {
+    if(animationDebug && ++renderedFrames%30===0) {
       // 仅供只读运行验收，不是交互参数面板。
       canvas.dataset.renderedFrames=String(renderedFrames);
       canvas.dataset.simulationYears=(elapsed*p.timeScale).toFixed(6); // 旧同步参考时钟。
@@ -71,7 +70,8 @@ export async function startAnimation(canvas,p=physical,v=visual) {
     // 统一播放时钟，各轨道独立映射演示时间；恢复时重置 last，长卡顿最多推进 0.1 秒。
     if(last){
       const dt=(timestamp-last)/1000;
-      activeRealSeconds+=dt;elapsed+=Math.min(dt,0.1);
+      if(animationDebug)activeRealSeconds+=dt;
+      elapsed+=Math.min(dt,0.1);
     }
     last=timestamp;draw();frame=requestAnimationFrame(tick);
   }

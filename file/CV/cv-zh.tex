@@ -1,0 +1,183 @@
+%!TEX TS-program = xelatex
+%!TEX encoding = UTF-8 Unicode
+% 在 file/CV 下依次运行：xelatex cv-zh.tex、biber cv-zh、xelatex cv-zh.tex（两次）。
+% 与英文版共用 Awesome CV 模板、照片和 publications.bib，独立编译，不覆盖 cv.pdf。
+\DocumentMetadata{lang=zh-CN,pdfversion=1.7}
+\documentclass[11pt,a4paper]{awesome-cv}
+\usepackage{xeCJK,needspace,totcount,bookmark}
+\IfFontExistsTF{Microsoft YaHei}{
+  \setCJKmainfont[BoldFont=Microsoft YaHei Bold]{Microsoft YaHei}
+  \setCJKsansfont[BoldFont=Microsoft YaHei Bold]{Microsoft YaHei}
+}{
+  \setCJKmainfont[BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}
+  \setCJKsansfont[BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}
+}
+\hypersetup{pdftitle={吴洁 | CV},pdfauthor={吴洁 (Jie Wu)},pdfsubject={引力波物理}}
+\geometry{left=2.1cm,right=2.1cm,top=1.5cm,bottom=1.9cm,footskip=.7cm}
+\colorlet{awesome}{prdlinkblue}
+\setbool{acvSectionColorHighlight}{false}
+\renewcommand{\acvHeaderNameDelim}{}
+\renewcommand{\acvHeaderAfterNameSkip}{2mm}
+\renewcommand{\acvHeaderAfterPositionSkip}{1.5mm}
+\renewcommand{\acvHeaderAfterAddressSkip}{2.4mm}
+\renewcommand{\acvHeaderAfterSocialSkip}{2mm}
+\renewcommand{\sectionstyle}[1]{{\fontsize{15}{19}\selectfont\bfseries\color{sectionink}#1}}
+\renewcommand{\subsectionstyle}[1]{{\fontsize{11.5}{16}\selectfont\bfseries\color{awesome}#1}}
+\renewcommand{\headerlastnamestyle}[1]{{\fontsize{30}{36}\selectfont\bfseries\color{darktext}#1}}
+\newcommand{\iconlink}[3]{\href{#1}{\raisebox{-.18em}{\includegraphics[height=1.03em]{../../images/logo/#2}}\hspace{3pt}#3}}
+\newcommand{\contactsep}{\enspace{\color{sectionrule}\textbar}\enspace}
+\photo[rectangle,noedge,right]{wujie.jpg}
+\name{}{吴洁\hspace{10pt}{\headerfont\mdseries\fontsize{17}{20}\selectfont\color{graytext}Jie Wu}}
+\position{物理学博士研究生\enspace\textbar\enspace 引力波物理}
+\address{重庆大学物理学院\enspace\textperiodcentered\enspace 重庆 401331}
+\extrainfo{{\bodyfont\fontsize{9.5}{12}\selectfont\color{text}%
+  \raisebox{-.18em}{\includegraphics[height=1em]{../../images/logo/icons8-email-100.png}}\hspace{3pt}wujie3375@gmail.com\contactsep
+  \href{https://wujie3375.github.io/zh}{\faHome\hspace{3pt}个人主页}\contactsep
+  \iconlink{https://orcid.org/0000-0002-9672-8711}{icons8-orcid-101.png}{ORCID}\contactsep
+  \iconlink{https://inspirehep.net/authors/2685895?ui-citation-summary=true}{icons8-inspirehep-100.png}{INSPIRE}\contactsep
+  \iconlink{https://ui.adsabs.harvard.edu/public-libraries/OwY1eASDRhuu3lnFB30nHA}{icons8-ads-102.png}{ADS}}}
+
+% 按英文版的关键词和年月日排序规则分组，论文题名、期刊、作者标记及链接取自同一条目。
+\addbibresource{publications.bib}
+\nocite{*}
+\newcounter{cvpapers}
+\newcounter{cvfirst}
+\AtDataInput{\stepcounter{cvpapers}\ifkeyword{firstauthor}{\stepcounter{cvfirst}}{}}
+\AtBeginBibliography{%
+  \interlinepenalty=10000
+  \hyphenpenalty=10000
+  \rightskip=0pt plus 3em
+  \emergencystretch=1em}
+\renewbibmacro*{begentry}{\cvtagbegin{P}}
+\renewbibmacro*{finentry}{\finentry\cvtagend}
+
+% 研究方向和技能按最长的中文标签对齐，标签与说明之间留一个汉字。
+\newlength{\topicwidth}
+\newcommand{\cvline}[2]{%
+  \par\hangindent=\dimexpr\topicwidth+1em\relax\noindent\cvtag{P}{\makebox[\topicwidth][l]{\bfseries\color{darktext}#1}\quad#2}\par}
+\newcommand{\advisor}[2]{\href{https://inspirehep.net/authors/#1}{\textcolor{prdlinkblue}{#2}}}
+\newlength{\recorddatewidth}
+\newcommand{\record}[5]{%
+  \par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}
+  \cvtagbegin{P}\fontsize{10}{16}\selectfont\color{text}%
+  {\fontsize{11.5}{16}\selectfont\bfseries\color{darktext}#1}%
+  \quad{\color{graytext}#2}\hfill{\small\color{graytext}%
+  \makebox[5em][l]{#3}\makebox[\recorddatewidth][l]{#4}}\par
+  #5\cvtagend\end{minipage}\par\addvspace{6pt}}
+\newtotcounter{cvprojects}
+\newtotcounter{cvpi}
+\newtotcounter{cvparticipant}
+\newcommand{\project}[6]{%
+  \stepcounter{cvprojects}%
+  \ifstrequal{#2}{主持}{\stepcounter{cvpi}}{\stepcounter{cvparticipant}}%
+  \par\addvspace{12pt}\noindent\begin{minipage}{\linewidth}
+  \cvtagbegin{P}\fontsize{10}{15}\selectfont\color{text}%
+  {\fontsize{10.5}{15}\selectfont\bfseries\color{darktext}#1}%
+  \hfill{\color{awesome}\ifstrequal{#2}{主持}{\bfseries}{}#2}\par
+  #3\hfill{\color{graytext}#4}\par
+  {\color{graytext}\ifstrempty{#5}{}{项目编号：#5\quad}项目经费：#6 万元}%
+  \cvtagend\end{minipage}\par}
+\newcommand{\honor}[3]{%
+  \par\noindent\cvtag{P}{\makebox[82pt][l]{\color{graytext}#1}%
+    {\bfseries\color{darktext}#2}\hfill{\color{graytext}#3}}\par}
+
+\begin{document}
+\makecvheader[L]\par
+\makecvfooter{更新于\the\year 年\the\month 月}{吴洁\enspace Jie Wu}{\thepage\,/\,\PreviousTotalPages}
+\raggedbottom
+\bodyfont\color{text}
+\fontsize{10.5}{17}\selectfont
+\setlength{\parskip}{4pt}
+\settowidth{\topicwidth}{\bfseries 致密双星天体物理}
+\settowidth{\recorddatewidth}{\small 2022年9月 -- 2028年6月（预计）}
+
+\cvsection{研究概况}
+\cvtag{P}{主要从事引力波物理与天体物理研究，通过致密双星引力波建模与数据分析，研究双星的运动及其周围环境，探索黑洞种群的性质，并检验引力理论。研究工作还涉及银河系双星前景噪声，以及波形精度和多探测器联合观测对参数估计的影响。}\par
+
+\cvsection{研究方向}
+\cvline{引力波建模}{后牛顿波形、移动源效应、环境效应、引力透镜}
+\cvline{数据分析}{参数估计、Fisher 信息矩阵的解析计算、种群推断、信号处理、银河系双星前景噪声}
+\cvline{引力波探测器}{地面与空间引力波探测器响应、时延干涉（TDI）、多波段观测}
+\cvline{致密双星天体物理}{双黑洞种群、双白矮星、层级三体系统、超大质量黑洞、活动星系核（AGN）吸积盘、球状星团、气体吸积、宇宙学耦合}
+\cvline{引力理论检验}{修正引力、有质量标量场、引力波极化、广义相对论的参数化检验}
+
+\cvsection{教育背景}
+\record{重庆大学}{物理学博士}{重庆}{2022年9月 -- 2028年6月（预计）}{%
+  导师：\advisor{1456898}{李瑾教授}\\
+  研究方向：致密双星引力波建模、移动源效应及环境效应}
+\record{西华师范大学}{物理学学士}{四川南充}{2018年9月 -- 2022年6月}{%
+  导师：\advisor{1647692}{吴迪副教授}、\advisor{1275221}{李国平副教授}\\
+  研究方向：地面引力波探测与数据分析\\
+  毕业论文：《基于牛顿近似模型分析LIGO引力波数据》}
+
+\cvsection{科研经历}
+\record{北京师范大学}{访问学生}{北京}{2024年2月 -- 2024年4月}{%
+  导师：\advisor{1060083}{曹周键教授}\\
+  研究内容：源运动对致密双星引力波信号的影响}
+\record{中国科学院大学}{本科生科研实践}{北京}{2020年9月 -- 2021年9月}{%
+  导师：\advisor{1040919}{汤勇副教授}\\
+  研究内容：引力波数据分析方法\\
+  所属项目：大学生创新实践训练计划}
+
+\cvsection{专业技能}
+\cvline{编程与计算}{Python、Mathematica、MATLAB}
+\cvline{数据分析}{参数估计、Fisher 矩阵分析、信号处理}
+\cvline{语言能力}{中文（母语）、英语}
+
+% 论文增加时允许自然分页，不在单条引用中间换页。
+\newpage
+\setlength{\parskip}{3pt}
+\renewcommand{\acvSectionContentTopSkip}{4.5mm}
+\cvsection{学术论文}
+{\fontsize{9.5}{14}\selectfont
+\cvtag{P}{共 \textbf{\arabic{cvpapers}} 篇论文，其中第一作者 \textbf{\arabic{cvfirst}} 篇。%
+  \hfill{\acvbibfont *} 通讯作者\quad{\acvbibfont\textdagger} 共同第一作者\\
+  各组按发表时间倒序排列，未正式发表的论文以 arXiv 首次提交时间为准。}\par}
+\cvsubsection{第一作者论文}
+\printbibliography[heading=none,keyword=firstauthor]
+\Needspace{6\baselineskip}
+\cvsubsection{合作论文}
+\printbibliography[heading=none,notkeyword=firstauthor]
+
+\Needspace{.38\textheight}
+\cvsection{科研项目}
+\cvtag{P}{共 \textbf{\total{cvprojects}} 项，其中主持 \textbf{\total{cvpi}} 项，参与 \textbf{\total{cvparticipant}} 项。}\par
+\project{移动源效应下的空间引力波信号处理与理论研究}{主持}
+  {国家自然科学基金青年学生基础研究项目（博士研究生）}
+  {2026年1月 -- 2027年12月}{125B2102}{30}
+\project{暗物质与修改引力理论}{主持}
+  {大学生创新实践训练计划}
+  {2020年9月 -- 2021年9月}{20204001217}{0.5}
+\project{利用机器学习优化多类型致密双星并合引力波波形生成的研究}{参与}
+  {国家自然科学基金面上项目}
+  {2026年1月 -- 2029年12月}{12575072}{54}
+\project{双黑洞系统引力波信号仿真、处理与验证研究}{参与}
+  {国家重点研发计划课题}
+  {2024年8月 -- 2028年12月}{2023YFC2206702}{95}
+\project{利用空间引力波探测器联合观测宇宙弦随机引力波背景的研究}{参与}
+  {重庆市自然科学基金面上项目}
+  {2023年7月 -- 2026年6月}{CSTB2023NSCQ-MSX0103}{10}
+\project{宇宙弦等新颖引力波源与随机引力波背景的特征和信号识别研究}{参与}
+  {国家重点研发计划课题}
+  {2022年1月 -- 2026年9月}{2021YFC2203004}{110}
+
+\Needspace{9\baselineskip}
+\cvsection{荣誉奖励}
+\fontsize{10}{16}\selectfont
+\cvsubsection{个人荣誉}
+\honor{2025年12月}{青年科技人才培育工程博士生专项计划}{中国科学技术协会}
+\honor{2025年10月}{科技学术创新先进个人}{重庆大学}
+\honor{2023年12月}{二等奖（第2--3名）}{第七届川渝天文竞赛}
+\honor{2022年6月}{优秀毕业论文}{西华师范大学}
+\honor{2022年5月}{优秀毕业生}{西华师范大学}
+\honor{2018年11月}{三等奖（第7--8名）}{第五届川渝天文竞赛}
+
+\Needspace{8\baselineskip}
+\cvsubsection{奖学金}
+\honor{2025年12月}{国家奖学金}{教育部}
+\honor{2024年11月}{理论物理研究生奖学金（2次）}{重庆大学}
+\honor{2022--2023年}{研究生学业奖学金（2次）}{重庆大学}
+\honor{2020--2022年}{一等奖学金（3次）}{西华师范大学}
+\honor{2020年12月}{昊天天文奖学金}{南京昊天天文仪器设备有限公司}
+\honor{2018--2021年}{二等奖学金（4次）}{西华师范大学}
+\end{document}

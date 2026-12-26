@@ -1,0 +1,15 @@
+{% assign lang = page.lang | default: 'en' %}
+{% assign t = site.data.i18n[lang] %}
+{% assign en_url = page.url | remove: '/zh' | default: '/' %}
+{% assign zh_url = en_url | append: '/zh' | replace: '//', '/' %}
+{% if page.layout == 'not-found' %}
+  {% assign en_url = '/404.html' %}
+  {% assign zh_url = '/404/zh' %}
+{% elsif lang == 'zh' and en_url != '/' %}
+  {% assign en_url = en_url | append: '/' %}
+{% endif %}
+{% if lang == 'zh' %}{% assign other_url = en_url %}{% else %}{% assign other_url = zh_url %}{% endif %}
+<link rel="alternate" hreflang="en" href="{{ en_url | absolute_url }}">
+<link rel="alternate" hreflang="zh-CN" href="{{ zh_url | absolute_url }}">
+<link rel="alternate" hreflang="x-default" href="{{ en_url | absolute_url }}">
+<link rel="stylesheet" href="{{ '/assets/css/language.css' | relative_url }}">

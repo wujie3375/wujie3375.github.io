@@ -1,0 +1,28 @@
+{% assign lang = page.lang | default: 'en' %}
+{% assign t = site.data.i18n[lang] %}
+<div class="honors-page" id="honors-content">
+  <h1 id="honors">{{ t.honors }}</h1>
+{% assign groups = "awards,scholarships" | split: "," %}
+{% assign date_key = 'date_' | append: lang %}
+{% assign title_key = 'title_' | append: lang %}
+{% assign extra_key = 'extra_' | append: lang %}
+{% assign org_key = 'org_' | append: lang %}
+{% for group in groups %}
+<section class="honors-section" id="{{ group }}-block" aria-labelledby="{{ group }}">
+  <h2 id="{{ group }}">{% if group == 'awards' %}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><circle cx="12" cy="9" r="6.5"/><path d="m8 14-2 8 6-3 6 3-2-8M9 9l2 2 4-4"/></svg>{% else %}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5ZM6 11v6q6 5 12 0v-6m4-2v8"/></svg>{% endif %}<span>{{ t[group] }}</span></h2>
+  <ul class="honors-list">
+    {% for entry in site.data[group] %}
+    <li class="honor-entry">
+      <div class="honor-entry__lang">
+        <span class="honor-entry__date">{{ entry[date_key] }}</span>
+        <div class="honor-entry__body">
+          <div class="honor-entry__title"><strong>{{ entry[title_key] }}</strong>{% if entry[extra_key] %}{% if lang == 'en' %}{{ ' ' }}{% endif %}<span class="honor-entry__extra">{{ entry[extra_key] }}</span>{% endif %}</div>
+          <div class="honor-entry__org">{{ entry[org_key] }}</div>
+        </div>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+</div>

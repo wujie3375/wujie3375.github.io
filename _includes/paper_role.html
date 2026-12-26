@@ -9,9 +9,12 @@
   {%- assign role_result_code = 'co-author' -%}
   {%- assign role_author_order = include.author_order | plus: 0 -%}
   {%- if role_author_order > 0 -%}
-    {%- assign role_author_list = include.authors | split: ',' -%}
-    {%- assign role_author_index = role_author_order | minus: 1 -%}
-    {%- assign role_my_name = role_author_list[role_author_index] | strip -%}
+    {%- assign role_my_name = include.author_name -%}
+    {%- unless role_my_name -%}
+      {%- assign role_author_list = include.authors | split: ',' -%}
+      {%- assign role_author_index = role_author_order | minus: 1 -%}
+      {%- assign role_my_name = role_author_list[role_author_index] | strip -%}
+    {%- endunless -%}
     {%- if role_my_name contains '†' -%}
       {%- assign role_result_code = 'co-first' -%}
       {%- if role_my_name contains '*' -%}{%- assign role_result_code = 'co-first-corresponding' -%}{%- endif -%}
@@ -38,7 +41,7 @@
   {%- assign role_tags = role_tag_codes | split: '|' -%}
   <span class="author-role-group">
   {%- for role_tag in role_tags -%}
-    <span class="author-role author-role--{{ role_tag }}" data-role="{{ role_tag }}">{%- case role_tag -%}{%- when 'first' -%}First author{%- when 'co-first' -%}Co-first author{%- when 'corresponding' -%}Corresponding author{%- else -%}Co-author{%- endcase -%}</span>
+    <span class="author-role author-role--{{ role_tag }}">{{ t.roles[role_tag] }}</span>
   {%- endfor -%}
   </span>
 {%- else -%}

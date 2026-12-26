@@ -38,7 +38,7 @@ export const visual=Object.freeze({
   starRippleShift:0.067,starRippleWidth:0.24,starRippleGain:1.28,
   waveformLeft:0.06,waveformRight:0.95,waveformCenterY:0.79,waveformHeight:0.26,
   waveformColor:'#f1cf8d',waveformLineWidth:series.waveformLineWidth,waveformGlowColor:'#d7a557',
-  guideOpacity:.15,penRadius:2.3,
+  guideOpacity:.24,penRadius:2.3,
   waveformSamples:2048,
   // 每个 GW 周期发射一次；首个事件对齐播放开始，随后始终跟随同一 chirp 相位。
   gwEnabled:true,gwPhaseMultiplier:2,gwEmissionPhaseStep:2*Math.PI,timeScaleInner:1,gwAlignEmissionStart:true,

@@ -11,6 +11,8 @@
   let entries = [], active, frame;
 
   function scrollToTop() {
+    // 返回顶部后，语言切换不应再恢复先前的目录锚点。
+    if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!reduced) rocket.classList.add('launching');
     window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
@@ -42,11 +44,15 @@
   }
 
   function revealActive() {
-    if (!active || toc.scrollHeight <= toc.clientHeight) return;
+    if (!active) return;
     const link = active.link;
-    if (link.offsetTop < toc.scrollTop) toc.scrollTop = 0;
-    else if (link.offsetTop + link.offsetHeight > toc.scrollTop + toc.clientHeight)
-      toc.scrollTop = link.offsetTop + link.offsetHeight - toc.clientHeight;
+    list.style.setProperty('--toc-y', link.offsetTop + 'px');
+    list.style.setProperty('--toc-height', link.offsetHeight + 'px');
+    if (toc.scrollHeight <= toc.clientHeight) return;
+    const top = list.offsetTop + link.offsetTop;
+    if (top < toc.scrollTop) toc.scrollTop = top;
+    else if (top + link.offsetHeight > toc.scrollTop + toc.clientHeight)
+      toc.scrollTop = top + link.offsetHeight - toc.clientHeight;
   }
 
   function buildToc() {

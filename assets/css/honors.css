@@ -1,44 +1,6 @@
 /* 仅作用于荣誉页；保持全站正文宽度、字体和侧栏位置不变。 */
-.honors-page > h1 { margin-bottom: .85rem; }
-
-/* 全页共用中英文切换，选中状态与键盘焦点保持清楚。 */
-.honors-page .honors-language {
-  display: inline-grid;
-  grid-template-columns: 1fr 1fr;
-  position: relative;
-  padding: 3px;
-  margin: 0 0 1.4rem;
-  border: 1px solid #e3e8ed;
-  border-radius: 999px;
-  background: #f5f7fa;
-}
-.honors-language::before {
-  content: "";
-  position: absolute;
-  inset: 3px 50% 3px 3px;
-  border-radius: inherit;
-  background: #daeaf5;
-}
-[data-lang="zh"] .honors-language::before { transform: translateX(100%); }
-@media (prefers-reduced-motion: no-preference) {
-  .honors-language::before { transition: transform .23s ease; }
-}
-.honors-page .honors-language button {
-  position: relative;
-  appearance: none;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  padding: .35rem .85rem;
-  color: #606873;
-  font: 14px/1.5 Arial, sans-serif;
-  cursor: pointer;
-}
-.honors-page .honors-language button:hover,
-.honors-page .honors-language button[aria-pressed="true"] {
-  color: #286b93;
-}
-.honors-page .honors-language button:focus-visible { outline: 2px solid #286b93; outline-offset: 2px; }
+.honors-page h1 { margin-bottom: 1rem; }
+.honors-section h2 svg { vertical-align: -.05em; width: .86em; height: .86em; margin-right: .32em; color: var(--accent); }
 
 /* 两个浅底分区；每条记录不单独做卡片。 */
 .honors-page .honors-section { margin: 0 0 1.5rem; }
@@ -60,15 +22,11 @@
   gap: 1rem;
   align-items: baseline;
 }
-.honors-page .honor-entry__date { color: #606873; font: .8rem/1.6 Arial, sans-serif; }
+.honors-page .honor-entry__date { color: var(--muted); font: max(14px,.83rem)/1.6 Arial, sans-serif; font-variant-numeric: tabular-nums; }
 .honors-page .honor-entry__body { min-width: 0; }
 .honors-page .honor-entry__title { line-height: 1.5; }
 .honors-page .honor-entry__extra { font-size: .9em; font-weight: 400; }
-.honors-page .honor-entry__org { margin-top: .2rem; font-size: .9rem; line-height: 1.5; }
-
-.honors-page .lang-zh { display: none; }
-.honors-page[data-lang="zh"] .lang-en { display: none; }
-.honors-page[data-lang="zh"] .lang-zh { display: grid; }
+.honors-page .honor-entry__org { color: var(--muted); margin-top: .2rem; font-size: max(14px, .9rem); line-height: 1.5; }
 
 /* 手机日期放在正文上方，避免压缩长奖项和单位名称。 */
 @media (max-width: 600px) {

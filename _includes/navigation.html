@@ -1,24 +1,35 @@
 <div class="navigation-wrapper">
 	<div class="site-name">
-	  <a href="{{ '/' | relative_url }}">{{ site.title }}</a>
+	  <a href="{% if lang == 'zh' %}/zh{% else %}/{% endif %}">{{ site.title }}</a>
 	</div><!-- /.site-name -->
   
-	{% capture url %}{{ page.url | remove:'index.html' }}{% endcapture %}
+	{% assign url = en_url | split: '/' | last %}
 	<div class="top-navigation">
 	  <nav role="navigation" itemscope itemtype="http://schema.org/SiteNavigationElement">
 		<ul>
 		  {% for link in site.links %}
+			{% assign slug = link.url | remove: '/' %}
 			<li{% if link.title == 'CV' %} class="nav-cv"{% endif %}>
-			  <a href="{{ link.url | relative_url }}"
-				 {% if url == link.url %}aria-current="page"{% endif %}>
-				{{ link.title }}
-				{% if url == link.url %}<span class="nav-indicator" aria-hidden="true"></span>{% endif %}
+			  <a {% if link.title == 'CV' %}data-cv {% endif %}href="{{ link.url | relative_url }}{% unless link.title == 'CV' %}/{% if lang == 'zh' %}zh{% endif %}{% endunless %}"
+				 {% if url == slug %}aria-current="page"{% endif %}>
+				{{ t.nav[link.title] }}
+				{% if url == slug %}<span class="nav-indicator" aria-hidden="true"></span>{% endif %}
 			  </a>
 			</li>
 		  {% endfor %}
 		</ul>
 	  </nav>
 	</div><!-- /.top-navigation -->
+	{% include language-switch.html %}
+	<button type="button" class="theme-toggle" role="switch" aria-label="{{ t.theme }}" aria-checked="false" hidden>
+		<svg viewBox="0 0 24 24" aria-hidden="true">
+		  <circle cx="12" cy="12" r="4"/>
+		  <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>
+		</svg>
+		<svg viewBox="0 0 24 24" aria-hidden="true">
+		  <path d="M20.6 14.1A9 9 0 0 1 9.9 3.4 9 9 0 1 0 20.6 14.1Z"/>
+		</svg>
+	</button>
   </div><!-- /.navigation-wrapper -->
-  <script defer src="/assets/js/navigation.js?v=2"></script>
+  <script defer src="/assets/js/navigation.js?v=3"></script>
   

@@ -4,7 +4,7 @@ import {createForegroundModel} from './animation/foregroundModel.js';
 import {createForegroundScene} from './scene/createForegroundScene.js';
 import {createWaveformPanel} from './waveform/createWaveformPanel.js';
 import {renderPixelRatio} from '../../agn-triple/src/scene/renderSize.js';
-import {createFrameClock} from '../../agn-triple/src/scene/frameClock.js';
+import {animationDebug,createFrameClock} from '../../agn-triple/src/scene/frameClock.js';
 import {bakeGalaxy} from './objects/createGalaxyBackground.js';
 
 export async function startGWBackgroundAnimation(source,signal,p=parameters,v=visual){
@@ -19,16 +19,16 @@ export async function startGWBackgroundAnimation(source,signal,p=parameters,v=vi
   const objects=await createForegroundScene(model,v),waveform=createWaveformPanel(signal,model,v);
   const disposePlate=bakeGalaxy(renderer,objects.galaxy,v);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let elapsed=0,last=0,frame=0,visible=true,renderedFrames=0,activeSeconds=0;
+  let elapsed=0,last=0,frame=0,visible=true,renderedFrames=0;
   function draw(){
     const state=model.state(reduced.matches?v.staticTime:elapsed);
     state.focus=sourceFocus(state.t/p.cycleSeconds,v.featuredSourceIds,v.focusCrossfadeSeconds/p.cycleSeconds);
-    objects.update(state,camera);renderer.render(objects.scene,camera);waveform.draw(state);renderedFrames++;
-    if(renderedFrames%15===1||reduced.matches){
+    objects.update(state,camera);renderer.render(objects.scene,camera);waveform.draw(state);
+    if(animationDebug && (++renderedFrames%15===1||reduced.matches)){
       source.dataset.cycleTime=state.t.toFixed(4);
       source.dataset.visibleFronts=String(objects.waves.visibleFronts);
-      source.dataset.renderedFrames=String(renderedFrames);source.dataset.activeSeconds=activeSeconds.toFixed(3);
-      source.dataset.meanFps=(renderedFrames/Math.max(activeSeconds,0.001)).toFixed(1);
+      source.dataset.renderedFrames=String(renderedFrames);source.dataset.activeSeconds=elapsed.toFixed(3);
+      source.dataset.meanFps=(renderedFrames/Math.max(elapsed,0.001)).toFixed(1);
     }
   }
   function resize(){
@@ -43,7 +43,7 @@ export async function startGWBackgroundAnimation(source,signal,p=parameters,v=vi
   function tick(timestamp){
     frame=0;if(!visible||document.hidden||reduced.matches)return;
     if(!frameDue(timestamp,!last)){frame=requestAnimationFrame(tick);return;}
-    if(last){const dt=Math.max(0,(timestamp-last)/1000);elapsed+=dt;activeSeconds+=dt;}
+    if(last)elapsed+=Math.max(0,(timestamp-last)/1000);
     last=timestamp;draw();frame=requestAnimationFrame(tick);
   }
   function sync(){
@@ -55,7 +55,7 @@ export async function startGWBackgroundAnimation(source,signal,p=parameters,v=vi
   document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);
   source.dataset.engine='three.js r180 + canvas 2D';source.dataset.theme='Galactic double white dwarf confusion foreground';
   source.dataset.sourceCount=String(p.numVisibleSystems);source.dataset.signalSources=String(model.sources.length);source.dataset.cycleDuration=String(p.cycleSeconds);
-  source.dataset.barycenters=JSON.stringify(model.sources.slice(0,p.numVisibleSystems).map(s=>s.center));
+  if(animationDebug)source.dataset.barycenters=JSON.stringify(model.sources.slice(0,p.numVisibleSystems).map(s=>s.center));
   resize();source.dataset.animationReady='true';sync();
   return {dispose(){
     cancelAnimationFrame(frame);resizeObserver.disconnect();intersection.disconnect();

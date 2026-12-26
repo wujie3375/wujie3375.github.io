@@ -1,14 +1,20 @@
 {% assign entry = include.paper %}
+{% assign journal_lang = entry.lang | default: 'en' %}
 {% if entry.journal %}
-  {% if entry.volume and entry.article_number %}
-    {% capture citation %}<em>{{ entry.journal | escape }}</em> <strong>{{ entry.volume }}</strong>, {{ entry.article_number }}{% endcapture %}
+  <span>
+  {% if entry.show_role == false %}
+    <em>{{ entry.journal | escape }}</em>
+  {% elsif entry.volume and entry.article_number %}
+    {% capture citation %}<em lang="{{ journal_lang }}">{{ entry.journal | escape }}</em> <strong>{{ entry.volume }}</strong>, {{ entry.article_number }}{% endcapture %}
     {% if entry.journal_link %}<a href="{{ entry.journal_link | escape }}">{{ citation }}</a>{% else %}{{ citation }}{% endif %}
   {% else %}
-    <em>{{ entry.journal | escape }}</em> accepted
+    <em lang="{{ journal_lang }}">{{ entry.journal | escape }}</em> {{ t.accepted }}
   {% endif %}
-  {% if entry.arxiv %} | {% endif %}
+  </span>
 {% endif %}
 {% if entry.arxiv %}
+  <span>
   <a href="https://arxiv.org/abs/{{ entry.arxiv }}"><em>arXiv</em>:{{ entry.arxiv }}</a>
-  {% if entry.journal == false %} (under review){% endif %}
+  {% if entry.journal == false %} {{ t.review }}{% endif %}
+  </span>
 {% endif %}

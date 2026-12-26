@@ -1,3 +1,6 @@
+// 仅在地址栏加 ?debug=1 时，将逐帧诊断信息写入画布。
+export const animationDebug = new URLSearchParams(globalThis.location?.search).get('debug') === '1';
+
 // 保留刷新余量，避免在 144 Hz 屏幕上简单跳帧导致动画变慢。
 export function createFrameClock(compact=false){
   let next=0,start=0,frames=0,interval=1000/60;

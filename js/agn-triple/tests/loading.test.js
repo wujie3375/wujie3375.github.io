@@ -69,14 +69,16 @@ test('Native shader requests share a Promise and failed reads can be retried',as
   assert.equal(await loadShader('agn-triple','retry.vert','cache-test'),'retry succeeded');
   assert.equal(requests,3);
 });
-test('All twelve embedded GLSL shaders match their source byte-for-byte',async()=>{
+test('The five active GLSL pairs are embedded byte-for-byte',async()=>{
   const shaders={};
   for(const project of ['agn-triple','gw-backgrounds']) {
     const directory=new URL(`../../${project}/src/shaders/`,import.meta.url);
     for(const name of await readdir(directory))if(/\.(vert|frag)$/.test(name))
       shaders[project+'/'+name]=await readFile(new URL(name,directory),'utf8');
   }
-  assert.equal(Object.keys(shaders).length,12);
+  const pairs=['agn-triple/accretionDisk','agn-triple/gwWavefront',
+    'gw-backgrounds/galaxy','gw-backgrounds/wavefront','gw-backgrounds/whiteDwarf'];
+  assert.deepEqual(Object.keys(shaders).sort(),pairs.flatMap(key=>[key+'.frag',key+'.vert']).sort());
   const embedded=await import('data:text/javascript;base64,'+Buffer.from(shaderModuleSource(shaders)).toString('base64'));
   for(const [key,source] of Object.entries(shaders)) {
     const [project,name]=key.split('/');assert.equal(await embedded.loadShader(project,name),source);

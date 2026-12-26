@@ -1,23 +1,23 @@
 ---
 layout: page
-permalink: /research
+permalink: /research/
 title: Research
+styles: [research, author-roles]
 description: Research on moving sources, signal modeling and inference, gravity and black holes, and gravitational-wave backgrounds.
 ---
 
-{% assign research_styles = site.static_files | where: 'path', '/assets/css/research.css' | first %}
-<link rel="stylesheet" href="{{ '/assets/css/research.css' | relative_url }}?v={{ research_styles.modified_time | date: '%s' }}">
-{% assign role_styles = site.static_files | where: 'path', '/assets/css/author-roles.css' | first %}
-<link rel="stylesheet" href="{{ '/assets/css/author-roles.css' | relative_url }}?v={{ role_styles.modified_time | date: '%s' }}">
+{% assign research_card_papers = site.data.papers | sort: 'sortable_date' | reverse %}
 
 <div class="research-page" markdown="1">
 <div class="research-intro" markdown="1">
 
-# Research
+# Research {#research}
 
-Gravitational waves carry clues about compact binaries, their environments, and the nature of gravity. My research combines GW modeling and data analysis to connect physical models with observable signals, from individual binaries to stochastic backgrounds.
+My research connects the physics of compact binaries with what gravitational-wave detectors can measure. I develop and compare waveform models to study how source motion, surrounding matter, lensing, and possible departures from general relativity shape the signals.
 
-Explore the themes below through short introductions, illustrative animations, and related papers. Full citations and author lists are available on the [Publications page]({{ '/publications' | relative_url }}).
+My work on detector networks explores how to separate overlapping signals from Galactic binaries and distinguish gravitational-wave polarizations. At the population level, I use the masses, spins, and redshifts of merging black holes to study how they grow.
+
+For full citations and author lists, see [Publications]({{ '/publications/' | relative_url }}).
 
 </div>
 
@@ -37,6 +37,7 @@ I study how recoil, orbital motion, and environmental effects leave imprints on 
   question="What can the motion of compact binaries reveal about their astrophysical environments?"
   description=moving_sources_description
   animation="moving-sources"
+  caption="Orbital motion shifts the observed GW frequency through the Doppler effect."
 %}
 
 <!-- Signals and Inference: retain the original anchor and animation. -->
@@ -50,6 +51,7 @@ I compare Newtonian and post-Newtonian approximations to understand when simpler
   question="How can we model astrophysical signals and use them to distinguish between physical scenarios?"
   description=signals_description
   animation="waveform-modeling"
+  caption="The signal grows in amplitude and frequency as two black holes spiral toward merger."
 %}
 
 <!-- Gravity and Black Holes -->
@@ -63,11 +65,12 @@ I use gravitational-wave observations to test gravity and study black hole growt
   question="How can gravitational waves test gravity and reveal how black holes grow?"
   description=modified_gravity_description
   animation="modified-gravity"
+  caption="General relativity predicts two tensor polarizations; alternative theories may allow additional modes."
 %}
 
 <!-- Gravitational-Wave Backgrounds -->
 {% capture backgrounds_description %}
-Many weak sources overlap in gravitational-wave data, while correlated detector noise can complicate searches for a cosmic background. My work studies Galactic binary foreground subtraction, parameter estimation for resolvable binaries, and machine-learning identification of cosmic-string backgrounds. It also examines how correlated solar-wind plasma noise affects background recovery and parameter inference with space-based detector networks.
+Many weak sources overlap in gravitational-wave data, while correlated detector noise can complicate searches for a cosmic background. My work studies the Galactic confusion foreground, parameter estimation for resolvable binaries, and machine-learning identification of cosmic-string backgrounds. It also examines how correlated solar-wind plasma noise affects background recovery and parameter inference with space-based detector networks.
 {% endcapture %}
 
 {% include research_card.html
@@ -76,34 +79,10 @@ Many weak sources overlap in gravitational-wave data, while correlated detector 
   question="How can we disentangle overlapping signals, stochastic backgrounds, and correlated noise?"
   description=backgrounds_description
   animation="gw-backgrounds"
+  caption="Many individually weak Galactic binaries combine into a confusion foreground."
 %}
 
 </div>
 </div>
 
-{% if jekyll.environment == 'development' %}
-{% comment %}本地预览：动态导入不继承入口的查询参数，四个动画和共享模块统一按本次构建取版本。{% endcomment %}
-{% assign preview_revision = site.time | date: '%s%N' %}
-{% assign animation_modules = site.static_files | where_exp: 'f', 'f.path contains "/js/"' | where_exp: 'f', 'f.path contains "/src/"' | where: 'extname', '.js' %}
-<script type="importmap">
-{"imports":{
-  "/js/animation-loader.js": "/js/animation-loader.js?v={{ preview_revision }}",
-  "/js/shader-loader.js": "/js/shader-loader.js?v={{ preview_revision }}",
-{% for f in animation_modules %}  "{{ f.path }}": "{{ f.path }}?v={{ preview_revision }}"{% unless forloop.last %},{% endunless %}
-{% endfor %}}}
-</script>
-{% endif %}
-<script defer src="/js/research-viewer.js"></script>
-<!-- 有发布构建时使用压缩入口；否则保留原生源码预览。每个动画仍独立按需加载。 -->
-{% assign animation_names = 'moving-sources,waveform-modeling,modified-gravity,gw-backgrounds' | split: ',' %}
-{% for animation_name in animation_names %}
-  {% assign animation_path = '/js/dist/' | append: animation_name | append: '.js' %}
-  {% assign animation_script = site.static_files | where: 'path', animation_path | first %}
-  {% if jekyll.environment == 'development' %}{% assign animation_script = nil %}{% endif %}
-  {% unless animation_script %}
-    {% assign animation_path = '/js/' | append: animation_name | append: '.js' %}
-    {% assign animation_script = site.static_files | where: 'path', animation_path | first %}
-  {% endunless %}
-  {% assign version = animation_script.modified_time | date: '%s' %}
-  <script type="module" src="{{ animation_path | relative_url }}?v={{ preview_revision | default: version }}"></script>
-{% endfor %}
+{% include research-scripts.html %}

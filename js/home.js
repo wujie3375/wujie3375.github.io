@@ -1,6 +1,9 @@
 (() => {
   const button = document.querySelector('.chirp');
   const audio = document.querySelector('audio');
+  const endIntro = () => document.documentElement.classList.remove('intro');
+  setTimeout(endIntro, 1600);
+  addEventListener('pagehide', endIntro);
   let frame;
   function sweep() {
     // GWOSC 模板峰值在 1.98 秒，原有示意图的合并峰在横轴约 94%。
@@ -15,13 +18,14 @@
     frame = requestAnimationFrame(sweep);
   }
   button.addEventListener('click', async () => {
+    endIntro();
     audio.currentTime = 0;
     try {
       await audio.play();
       cancelAnimationFrame(frame);
       sweep();
     } catch {
-      button.title = 'Audio unavailable';
+      button.title = document.documentElement.lang === 'zh-CN' ? '音频暂时无法播放' : 'Audio unavailable';
     }
   });
 })();

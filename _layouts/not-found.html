@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="{% if page.lang == 'zh' %}zh-CN{% else %}en{% endif %}">
+<head>
+  {% include language-head.html %}
+  <meta charset="utf-8">
+  {% include page-transition.html %}
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>404 — {% if lang == 'zh' %}未探测到信号{% else %}Signal not detected{% endif %} · Jie Wu</title>
+  <link rel="icon" href="/images/favicon-256.png">
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      font-family: Arial, sans-serif;
+      color: #ecf3fa;
+      background: radial-gradient(ellipse at 50% 40%, #142334, #070d17 50%, #03060b);
+    }
+    main { padding: 2rem 0; width: min(95vw, 980px); }
+    .error-art { position: relative; }
+    svg { width: 100%; display: block; position: relative; pointer-events: none; }
+    canvas { position: absolute; inset: 0 20%; width: 60%; height: 100%; }
+    .ready #still { display: none; }
+    h1 { margin: .25em 0; font-size: clamp(26px, 4vw, 46px); letter-spacing: -.03em; }
+    p { margin: .75em 0 2em; color: #b1c4d5; font: italic clamp(16px, 2.2vw, 22px) Georgia, serif; }
+    html:lang(zh) body { font-family: var(--zh-font); }
+    html:lang(zh) p { font: normal clamp(16px, 2.2vw, 20px)/1.5 var(--zh-font); }
+    main a { display: inline-block; color: inherit; text-decoration: none; border-radius: 2em; padding: .8em 1.4em; border: 1px solid #a5c8e461; }
+    main a:is(:hover,:focus-visible) { background: #203247; border-color: #f4c488; }
+    main a span { display: inline-block; }
+    @media (prefers-reduced-motion: no-preference) {
+      main a, main a span { transition: transform .18s, background-color .18s, border-color .18s; }
+      main a:is(:hover,:focus-visible) span { transform: translateX(-4px); }
+    }
+  </style>
+</head>
+<body>
+  {% include language-switch.html %}
+  <main>
+    <div class="error-art">
+    <canvas aria-hidden="true"></canvas>
+    <svg viewBox="0 0 960 382" role="img" aria-label="404">
+      <defs>
+        <linearGradient id="silver" x2="0" y2="1">
+          <stop stop-color="#fff"/><stop offset="1" stop-color="#92acc6"/>
+        </linearGradient>
+        <linearGradient id="gas">
+          <stop stop-color="#ca5428" stop-opacity="0"/><stop offset=".28" stop-color="#fff5cf"/>
+          <stop offset=".53" stop-color="#ffbd65"/><stop offset=".72" stop-color="#ce5727"/>
+          <stop offset="1" stop-color="#913816" stop-opacity="0"/>
+        </linearGradient>
+        <path id="four" fill="url(#silver)" fill-rule="evenodd" d="M144 59h64v166h38v44h-38v55h-52v-55H26v-43zm12 58L81 225h75z"/>
+        <filter id="glow" x="-30%" y="-40%" width="160%" height="180%"><feGaussianBlur stdDeviation="10"/></filter>
+      </defs>
+      <use href="#four"/><use href="#four" x="688"/>
+      <!-- Static fallback for browsers without WebGL2. -->
+      <g id="still" transform="translate(480 191) rotate(-8)">
+        <circle r="90" fill="#010205"/>
+        <g id="arcs" fill="url(#gas)">
+          <path d="M-267 0Q-140-6-115-54C-63-158 63-158 115-54Q140-6 267 0Q106 1 86-40C47-116-47-116-86-40Q-106 1-267 0"/>
+          <path d="M-254 0Q-113-8-80 32C-36 98 36 98 80 32Q113-8 254 0Q117-1 82 40C40 104-40 104-82 40Q-117-1-254 0"/>
+          <path d="M-265 0Q-120 5 0 4T265 0Q0 58-265 0"/>
+        </g>
+        <use href="#arcs" filter="url(#glow)"/>
+      </g>
+    </svg>
+    </div>
+    {% if lang == 'zh' %}
+    <h1>未探测到信号。</h1>
+    <p>我们已经搜遍了整个参数空间。</p>
+    <a href="/zh"><span aria-hidden="true">←</span> 返回首页</a>
+    {% else %}
+    <h1>Signal not detected.</h1>
+    <p>We searched the entire parameter space.</p>
+    <a href="{{ '/' | relative_url }}"><span aria-hidden="true">←</span> Back to home</a>
+    {% endif %}
+  </main>
+  <script type="module" src="/js/black-hole-404.js"></script>
+</body>
+</html>

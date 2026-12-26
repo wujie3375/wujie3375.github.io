@@ -1,4 +1,5 @@
 import {glowColor,waveformMetrics} from '../../../agn-triple/src/config/waveformStyle.js';
+import {animationDebug} from '../../../agn-triple/src/scene/frameClock.js';
 
 export function createWaveformPanel(canvas,model,v){
   if(!([v.componentWeakAlpha,v.componentWaveAlpha,v.componentStrongAlpha,v.componentFeaturedAlpha].every(a=>a>0&&a<=1)&&
@@ -6,6 +7,8 @@ export function createWaveformPanel(canvas,model,v){
     throw new RangeError('Invalid component waveform visibility');
   const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas 2D is unavailable');
   let count=0,spatial,frame=0;
+  canvas.dataset.componentWaves=String(model.parameters.representativeSources.length);
+  canvas.dataset.summedSources=String(model.sources.length);
   function sampleGrid(samples){
     if(count===samples)return;
     count=samples;
@@ -82,8 +85,6 @@ export function createWaveformPanel(canvas,model,v){
         ctx.globalAlpha=1;ctx.fillStyle=color;ctx.fillText(text,x,y);
       }
       ctx.restore();
-      if(frame++%15)return;
-      canvas.dataset.componentWaves=String(model.parameters.representativeSources.length);
-      canvas.dataset.summedSources=String(model.sources.length);canvas.dataset.cycleTime=state.t.toFixed(4);
+      if(animationDebug && frame++%15===0)canvas.dataset.cycleTime=state.t.toFixed(4);
     }};
 }

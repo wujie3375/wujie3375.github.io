@@ -84,8 +84,8 @@ test('Ringdown decays, settles in frequency, and the cycle reset is hidden',()=>
   assert.ok(model.state(0.1).opacity>0&&model.state(0.1).opacity<1);
 });
 test('Dim full guide persists; illuminated trace and pen share the current strain',()=>{
-  const points=[];let strokes=0;
-  const context={setTransform(){},clearRect(){},beginPath(){points.length=0;},moveTo(x,y){points.push([x,y]);},lineTo(x,y){points.push([x,y]);},stroke(){strokes++;}};
+  const points=[],alphas=[];let strokes=0;
+  const context={setTransform(){},clearRect(){},beginPath(){points.length=0;},moveTo(x,y){points.push([x,y]);},lineTo(x,y){points.push([x,y]);},stroke(){alphas.push(this.globalAlpha);strokes++;}};
   const canvas={getContext:()=>context};const waveform=createWaveform(canvas,model,v);waveform.resize(700,370,1);
   let pen;
   context.arc=(x,y)=>{pen=[x,y];};context.fill=()=>{};
@@ -94,7 +94,8 @@ test('Dim full guide persists; illuminated trace and pen share the current strai
   const state=model.state(3);waveform.draw(state);assert.equal(strokes,3);
   near(pen[0],700*(v.waveformLeft+(v.waveformRight-v.waveformLeft)*state.reveal));
   near(pen[1],370*(v.waveformCenterY-state.signal.strain*v.waveformHeight/2));
-  assert.ok(v.guideOpacity>=.1&&v.guideOpacity<=.15);
+  assert.deepEqual(alphas,[v.guideOpacity,v.guideOpacity,state.opacity]);
+  assert.ok(alphas[1] >= .2 && alphas[1] <= alphas[2] / 4);
   pen=null;
   waveform.draw(model.state(p.signalEnd));assert.equal(strokes,5);assert.equal(pen,null);
   near(points.at(-1)[0],700*v.waveformRight);

@@ -29,7 +29,7 @@ export const visual=Object.freeze({
   referenceColor:'#c3cfdc',referenceCircleAlpha:0.43,referenceLineWidth:1.2,minReferenceLineWidth:1,
   referenceDash:[8,5],minReferenceDash:[5,3],axisColor:'#91a4ba',axisLength:1.34,axisLineWidth:1.35,minAxisLineWidth:1,
   axisArrowSize:8,minAxisArrowSize:6,axisArrowHalfAngle:0.5,
-  axisLabelFontSize:26,minAxisLabelFontSize:16,
+  axisLabelFontSize:26,minAxisLabelFontSize:17,
   axisLabelOffsetPixels:6,minAxisLabelOffsetPixels:3,
   labelFontSize:28,minModeLabelFontSize:16,
   deformedCurveLineWidth:2.4,minCurveLineWidth:1.55,
@@ -41,7 +41,7 @@ export const visual=Object.freeze({
   waveformLineWidthGR:2.4,waveformLineWidthModified:mainLineWidth,
   waveformAmplitudeScale:0.60, // 两条曲线统一显示比例，留出 1 + 0.60 的叠加峰值空间，不改数学振幅。
   minWaveformLineWidth:1.2,waveformModifiedOpacity:0.98,
-  waveformLabelFontSize:18,minWaveformLabelFontSize:13,
+  waveformLabelFontSize:18,minWaveformLabelFontSize:14,
   waveformLegendSpacing:94,waveformLegendLineLength:18,
   staticTime:12
 });

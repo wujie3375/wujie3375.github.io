@@ -5,7 +5,7 @@ import path from 'node:path';
 import {gzipSync} from 'node:zlib';
 import {jsDir} from './paths.mjs';
 
-const entries=['moving-sources','waveform-modeling','modified-gravity','gw-backgrounds'];
+export const entries=['moving-sources','waveform-modeling','modified-gravity','gw-backgrounds'];
 
 // 仅匹配本项目 esbuild 输出的哈希分块及对应版权文件，不清空 dist。
 export function staleChunks(existing, outputs) {

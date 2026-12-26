@@ -1,4 +1,5 @@
 import {createPolarizationPanels} from './panels/polarizationPanels.js';
+import {animationDebug} from '../../agn-triple/src/scene/frameClock.js';
 import {createWaveformPanel} from './panels/waveformPanel.js';
 
 export function createModifiedGravityView(canvas,driver,v){
@@ -15,7 +16,7 @@ export function createModifiedGravityView(canvas,driver,v){
   },draw(state){
     ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(background,0,0);
     ctx.setTransform(ratio,0,0,ratio,0,0);panels.draw(ctx,state);waveform.draw(ctx,state);
-    if(frame++%15)return;
+    if(!animationDebug||frame++%15)return;
     canvas.dataset.phase=state.phase.toFixed(6);canvas.dataset.polarizationPhase=state.phase.toFixed(6);
     canvas.dataset.modifiedExtraPhase=state.signal.modified.extraPhase.toFixed(6);
     canvas.dataset.modifiedExtraFrequency=state.signal.modified.extraFrequency.toFixed(6);

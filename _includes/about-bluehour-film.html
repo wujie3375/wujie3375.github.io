@@ -1,6 +1,7 @@
 <style>
   .bh-film { display:block; width:100%; height:auto; --bh-cycle:32s; --bh-turn:-100deg; }
   .bh-film.bh-small { display:none; }
+  [data-theme="dark"] .bh-film { --paper-start:#cec9bc; --paper-end:#b7b2a6; --print-edge:#dcd8cb; --note-paper:#e2dbc8; }
   @media (max-width:600px) {
     .bh-film.bh-wide { display:none; }
     .bh-film.bh-small { display:block; }
@@ -14,6 +15,16 @@
   .bh-points { opacity:0; } /* The developed trail already has a rounded tip. */
   .bh-lights { opacity:.96; } .bh-ripple { opacity:.7; }
   @media (prefers-reduced-motion:no-preference) {
+    /* 过渡快照只画原有的黄昏首帧，不提前合成旋转层。 */
+    :root:active-view-transition .about-film:not(.is-playing) .bh-film {
+      & * { animation: none; }
+      & :is(.bh-blue,.bh-night,.bh-stars) { opacity:0; }
+      & .bh-afterglow { opacity:.9; }
+      & .bh-cloud { opacity:.24; transform:translateX(-4px); }
+      & .bh-land-shade { opacity:.03; }
+      & .bh-lights { opacity:.25; }
+      & .bh-ripple { opacity:.4; transform:translateX(-.8px); }
+    }
     .bh-film :is(.bh-stars,.bh-trails,.bh-sky,.bh-trail-window,.bh-points,.bh-ripple) {
       animation:var(--bh-action) var(--bh-cycle) linear infinite;
     }
@@ -84,9 +95,9 @@
     {%- assign note_xform = 'translate(2 3)' -%}
     {%- assign camera_xform = 'translate(5 219) scale(.405)' -%}
   {%- endif -%}
-  <svg class="bh-film bh-{{ size }}" viewBox="{{ bounds }}" role="img" aria-label="A photographer’s notebook: dusk settles over a lake. Bright stars appear first, then fainter ones. Their trails grow counterclockwise around the north celestial pole, close to Polaris. The print reads: {{ print_caption }}">
+  <svg class="bh-film bh-{{ size }}" viewBox="{{ bounds }}" role="img" aria-label="{% if page.lang == 'zh' %}摄影手账：暮色笼罩湖面，星星依次亮起，绕北极星附近的北天极逆时针拖出星轨。{% else %}A photographer’s notebook: dusk settles over a lake. Bright stars appear first, then fainter ones. Their trails grow counterclockwise around the north celestial pole, close to Polaris. The print reads: {{ print_caption }}{% endif %}">
     <defs>
-      <linearGradient id="bh-paper-{{ size }}" x2=".76" y2="1"><stop stop-color="#faf7ed"/><stop offset="1" stop-color="#eae6d8"/></linearGradient>
+      <linearGradient id="bh-paper-{{ size }}" x2=".76" y2="1"><stop stop-color="var(--paper-start,#faf7ed)"/><stop offset="1" stop-color="var(--paper-end,#eae6d8)"/></linearGradient>
       <!-- Place the remaining sunset light just above the ridge, not under the lake. -->
       <linearGradient id="bh-dusk-{{ size }}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="193"><stop stop-color="#415473"/><stop offset=".48" stop-color="#8695a9"/><stop offset=".77" stop-color="#c2acac"/><stop offset="1" stop-color="#e2b595"/></linearGradient>
       <linearGradient id="bh-blue-{{ size }}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="193"><stop stop-color="#253852"/><stop offset=".48" stop-color="#4f6281"/><stop offset=".76" stop-color="#838497"/><stop offset="1" stop-color="#b79a95"/></linearGradient>
@@ -103,7 +114,8 @@
     <rect width="100%" height="100%" fill="url(#bh-paper-{{ size }})"/>
     <g transform="{{ print_xform }}">
       <rect x="4" y="5" width="438" height="298" fill="#716b5b" opacity=".15"/>
-      <rect width="438" height="298" fill="#fffdf2" stroke="#bcb7a6" stroke-width="1.1"/>
+      <rect x="1" y="2" width="438" height="298" fill="#cdc6b6"/>
+      <rect width="438" height="298" fill="var(--print-edge,#fffdf2)" stroke="#bcb7a6" stroke-width="1.1"/>
       <g transform="translate(12 10)" clip-path="url(#bh-frame-{{ size }})">
         <rect width="414" height="246" fill="url(#bh-dusk-{{ size }})"/>
         <rect class="bh-blue" width="414" height="246" fill="url(#bh-blue-{{ size }})"/>
@@ -151,14 +163,14 @@
         <use class="bh-land-shade" href="#bh-ridge-{{ size }}" fill="#142237"/>
         </g>
       </g>
-      <path d="m165-5 72-2 1 13-72 2z" fill="#d7c593" opacity=".7"/><path d="m170-2 61-1.5" stroke="#f2e6c5" stroke-width="1.3"/>
+      <path d="m165-5 72-2 1 13-72 2z" fill="#d7c593" opacity=".56" stroke="#b6a272" stroke-width=".6"/><path d="m170-2 61-1.5" stroke="#f2e6c5" stroke-width="1.3"/>
       <!-- Pencil registration ticks in the margin of the finished print. -->
       <path d="M14 277h20m3.5 0h6" fill="none" stroke="#bdb9a6" stroke-width=".88"/>
       <text x="426" y="282" text-anchor="end" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-size="{% if size == 'small' %}17{% else %}14{% endif %}" fill="#625d51">{{ print_caption }}</text>
     </g>
     {% include about-field-notes.html layout=size transform=note_xform %}
     <g class="bh-camera" transform="{{ camera_xform }}" stroke-linejoin="round" stroke-linecap="round">
-      <ellipse cx="90" cy="209" rx="91" ry="3" fill="#677365" opacity=".15"/>
+      <ellipse cx="90" cy="209" rx="91" ry="4" fill="#45554e" opacity=".22"/>
       <g fill="none" stroke="#465d57">
         <path d="M89 125v78" stroke-width="5"/><path d="m84 125-63 80m73-80 62 81" stroke-width="6.1"/>
         <path d="m84 129-42 53m54-53 43 56" stroke="#a9b4a6" stroke-width="2.7"/>

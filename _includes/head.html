@@ -1,60 +1,66 @@
-<!-- It is not recommended to modify this code, unless you are a Pro-->
-<!-- Lastly modified by Hanlin CAI in 2023/04/26 -->
-
 <meta charset="utf-8">
+<script>
+  // 首次绘制前确定主题，防止跨页面时短暂闪白。
+  (() => {
+    const system = matchMedia('(prefers-color-scheme: dark)');
+    const root = document.documentElement;
+    let toggle;
+    function applyTheme(theme) {
+      root.dataset.theme = theme;
+      if (toggle) toggle.setAttribute('aria-checked', theme === 'dark');
+    }
+    function sync() {
+      let preference;
+      try { preference = localStorage.getItem('site-theme'); } catch {}
+      applyTheme(preference === 'dark' || preference === 'light' ? preference : (system.matches ? 'dark' : 'light'));
+    }
+    sync();
+    system.addEventListener('change', sync);
+    window.addEventListener('storage', sync);
+    window.addEventListener('pageshow', sync);
+    document.addEventListener('DOMContentLoaded', () => {
+      toggle = document.querySelector('.theme-toggle');
+      if (!toggle) return;
+      applyTheme(root.dataset.theme);
+      toggle.hidden = false;
+      toggle.onclick = () => {
+        const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        applyTheme(theme);
+        try { localStorage.setItem('site-theme', theme); } catch {}
+      };
+    });
+  })();
+</script>
 {% include page-transition.html %}
 {% include umami_analytics.html %}
 <title>{% if page.title %}{{ page.title }} &#8211; {% endif %}{{ site.title }}</title>
 {% if page.description %}<meta name="description" content="{{ page.description }}">{% endif %}
-{% if page.tags %}<meta name="keywords" content="{{ page.tags | join: ', ' }}">{% endif %}
-{% if site.owner.twitter %}<!-- Twitter Card and Open Graph meta -->
-<meta name="twitter:title" content="{% if page.title %}{{ page.title }} &#8211; {% endif %}{{ site.title }}">
-<meta name="twitter:description" content="{% if page.description %}{{ page.description }}{% else %}{{ page.content | strip_html | strip_newlines | truncate: 120 }}{% endif %}">
-<meta name="twitter:creator" content="@{{ site.owner.twitter }}">
-{% if page.layout == 'photo' %}
-<meta name="twitter:card" content="photo">
-{% if page.image %}<meta name="twitter:image:src" content="{{ site.url }}/images/{{ page.image.feature }}">{% endif %}
-{% else %}
-<meta name="twitter:card" content="summary">
-<meta name="twitter:image:src" content="{% if page.image.thumb %}{{ site.url }}/images/{{ page.image.thumb }}{% else %}{{ site.url }}/images/default-thumb.png{% endif %}">{% endif %}
-<meta property="og:type" content="article">
-<meta property="og:image" content="{% if page.image.thumb %}{{ site.url }}/images/{{ page.image.thumb }}{% else %}{{ site.url }}/images/default-thumb.png{% endif %}">
-{% endif %}
-<meta property="og:locale" content="en_US">
+<meta property="og:locale" content="{% if lang == 'zh' %}zh_CN{% else %}en_US{% endif %}">
 <meta property="og:title" content="{% if page.title %}{{ page.title }} &#8211; {% endif %}{{ site.title }}">
 <meta property="og:description" content="{% if page.description %}{{ page.description }}{% else %}{{ page.content | strip_html | strip_newlines | truncate: 120 }}{% endif %}">
 <meta property="og:url" content="{{ site.url }}{{ page.url }}">
 <meta property="og:site_name" content="{{ site.title }}">
 
-{% if site.google_verify %}<!-- Webmaster Tools verfication -->
+{% if site.google_verify %}
 <meta name="google-site-verification" content="{{ site.google_verify }}">{% endif %}
-{% if site.bing_verify %}<meta name="msvalidate.01" content="{{ site.bing_verify }}">{% endif %}
 
 {% capture canonical %}{{ site.url }}{% if site.permalink contains '.html' %}{{ page.url }}{% else %}{{ page.url | remove:'index.html' | strip_slash }}{% endif %}{% endcapture %}
 <link rel="canonical" href="{{ canonical }}">
-{% if site.owner.google_plus %}<link rel="author" href="{{ site.owner.google_plus }}?rel=author">{% endif %}
 
-
-<!-- http://t.co/dKP3o1e -->
-<meta name="HandheldFriendly" content="True">
-<meta name="MobileOptimized" content="320">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 
 <link rel="preload" href="/assets/fonts/pt-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/pt-sans-narrow-bold.woff2" as="font" type="font/woff2" crossorigin>
 {% if site.owner.avatar == 'wujie25.jpg' %}
-<link rel="preload" as="image" href="/images/wujie25-816.webp" media="(min-width: 900px)">
+<link rel="preload" as="image" href="/images/wujie25-816.webp" media="(min-width: 1000px)">
 {% endif %}
 {% assign shared_styles = 'main,layout,profile' | split: ',' %}
-{% for name in shared_styles %}
+{% assign styles = shared_styles | concat: page.styles %}
+{% for name in styles %}
   {% assign path = '/assets/css/' | append: name | append: '.css' %}
   {% assign stylesheet = site.static_files | where: 'path', path | first %}
   <link rel="stylesheet" href="{{ path | relative_url }}?v={{ stylesheet.modified_time | date: '%s' }}">
 {% endfor %}
-
-<meta http-equiv="cleartype" content="on">
-
 
 <link rel="icon" href="/images/favicon-256.png" type="image/png">
 <link rel="apple-touch-icon" href="/images/fav.png">

@@ -1,6 +1,7 @@
+{% assign lang = page.lang | default: 'en' %}
+{% assign t = site.data.i18n[lang] %}
 <!-- Reusable research theme: text from research.md, paper aliases from research.yml. -->
 {% assign research_card_theme = site.data.research | where: 'id', include.id | first %}
-{% assign research_card_papers = site.data.papers | sort: 'sortable_date' | reverse %}
 {% assign research_card_count = 0 %}
 {% capture research_card_items %}
 {% for paper in research_card_papers %}
@@ -12,12 +13,12 @@
     {% assign research_card_count = research_card_count | plus: 1 %}
     {% capture research_role %}{% include paper_role.html authors=paper.authors author_order=paper.author_order %}{% endcapture %}
     {% assign research_role = research_role | strip %}
-    <li class="research-paper" data-author-role="{{ research_role }}">
+    <li class="research-paper">
       <div class="research-paper-meta">
         <span>{{ paper.year }}</span>
         {% include paper_role.html code=research_role format="tags" %}
       </div>
-      <h3>{{ paper.title | escape | replace: '$g$', '<i>g</i>' }}</h3>
+      <h3 lang="{{ paper.lang | default: 'en' }}">{{ paper.title | escape | replace: '$g$', '<i>g</i>' }}</h3>
       <div class="research-paper-details">
         {% include paper_links.html paper=paper %}
       </div>
@@ -35,49 +36,46 @@
   {% unless include.animation == false %}
     <div class="research-stage">
     {% if include.animation == 'moving-sources' %}
-      <figure class="research-orbit-animation" aria-label="A hierarchical triple: a stellar-mass binary black hole orbiting a supermassive black hole.">
-        <canvas class="research-orbit-canvas" id="moving-sources-canvas">
-          Two stellar-mass black holes orbit their shared center of mass, while the binary orbits a supermassive black hole.
-        </canvas>
-        <canvas class="research-waveform-overlay" id="moving-sources-strain" aria-label="One early-inspiral GW waveform, Doppler-modulated by the existing outer orbit; modulation is visually enhanced."></canvas>
+      <figure class="research-orbit-animation" aria-label="{% if lang == 'zh' %}两个恒星级黑洞互相绕转，同时围绕一个超大质量黑洞运行。{% else %}A hierarchical triple: a stellar-mass binary black hole orbiting a supermassive black hole.{% endif %}">
+        <canvas class="research-orbit-canvas" id="moving-sources-canvas">{% if lang == 'zh' %}两个恒星级黑洞互相绕转，同时围绕一个超大质量黑洞运行。{% else %}Two stellar-mass black holes orbit their shared center of mass, while the binary orbits a supermassive black hole.{% endif %}</canvas>
+        <canvas class="research-waveform-overlay" id="moving-sources-strain" aria-label="{% if lang == 'zh' %}外轨道运动导致的多普勒效应调制双星旋近波形，图中增强了调制幅度。{% else %}One early-inspiral GW waveform, Doppler-modulated by the existing outer orbit; modulation is visually enhanced.{% endif %}"></canvas>
         <div class="research-animation-labels" aria-hidden="true">
           <div>Hierarchical Triple</div>
         </div>
-        <p class="research-animation-error" hidden>Animation failed to load. Please reload the page.</p>
+        <p class="research-animation-error" hidden>{{ t.load_error }}</p>
       </figure>
     {% elsif include.animation == 'waveform-modeling' %}
-      <figure class="research-orbit-animation research-waveform-animation" aria-label="Unequal-mass binary black-hole coalescence synchronized with a gravitational-wave chirp.">
-        <canvas class="research-orbit-canvas" id="waveform-modeling-source">An unequal-mass black-hole binary inspirals, merges, and settles into a final black hole.</canvas>
-        <canvas class="research-waveform-overlay" id="waveform-modeling-strain" aria-label="One gravitational-wave strain signal, revealed from left to right through inspiral, merger, and ringdown."></canvas>
+      <figure class="research-orbit-animation research-waveform-animation" aria-label="{% if lang == 'zh' %}质量不等的双黑洞旋近、并合，最终形成一个黑洞，并产生啁啾信号。{% else %}Unequal-mass binary black-hole coalescence synchronized with a gravitational-wave chirp.{% endif %}">
+        <canvas class="research-orbit-canvas" id="waveform-modeling-source">{% if lang == 'zh' %}质量不等的双黑洞旋近、并合，最终形成一个黑洞，并产生啁啾信号。{% else %}An unequal-mass black-hole binary inspirals, merges, and settles into a final black hole.{% endif %}</canvas>
+        <canvas class="research-waveform-overlay" id="waveform-modeling-strain" aria-label="{% if lang == 'zh' %}从左到右依次为旋近、并合和铃宕阶段的引力波应变。{% else %}One gravitational-wave strain signal, revealed from left to right through inspiral, merger, and ringdown.{% endif %}"></canvas>
         <div class="research-animation-labels" aria-hidden="true"><div>Compact Binary Coalescence</div></div>
-        <p class="research-animation-error" hidden>Animation failed to load. Please reload the page.</p>
+        <p class="research-animation-error" hidden>{{ t.load_error }}</p>
       </figure>
     {% elsif include.animation == 'modified-gravity' %}
-      <figure class="research-orbit-animation" aria-label="Six polarization bases driven by a GR monochromatic signal, with a half-frequency modified comparison.">
-        <canvas class="research-orbit-canvas" id="modified-gravity-canvas" aria-label="Six polarization modes in tensor, vector and scalar columns, with coordinate axes and GR plus half-frequency-component signals.">
-          Six possible gravitational-wave polarization bases and an illustrative GR plus half-frequency-component comparison.
-        </canvas>
+      <figure class="research-orbit-animation" aria-label="{% if lang == 'zh' %}六种可能的引力波极化模式及广义相对论波形与含半频分量波形的对比。{% else %}Six polarization bases driven by a GR monochromatic signal, with a half-frequency modified comparison.{% endif %}">
+        <canvas class="research-orbit-canvas" id="modified-gravity-canvas" aria-label="{% if lang == 'zh' %}六种可能的引力波极化模式及广义相对论波形与含半频分量波形的对比。{% else %}Six polarization modes in tensor, vector and scalar columns, with coordinate axes and GR plus half-frequency-component signals.{% endif %}">{% if lang == 'zh' %}六种可能的引力波极化模式及广义相对论波形与含半频分量波形的对比。{% else %}Six possible gravitational-wave polarization bases and an illustrative GR plus half-frequency-component comparison.{% endif %}</canvas>
         <div class="research-animation-labels" aria-hidden="true"><div>Six Polarization Modes</div></div>
-        <p class="research-animation-error" hidden>Animation failed to load. Please reload the page.</p>
+        <p class="research-animation-error" hidden>{{ t.load_error }}</p>
       </figure>
     {% elsif include.animation == 'gw-backgrounds' %}
-      <figure class="research-orbit-animation research-waveform-animation" aria-label="Galactic double white dwarf binaries form a confusion foreground.">
-        <canvas class="research-orbit-canvas" id="gw-backgrounds-source">Sixteen double white dwarf systems orbit around fixed barycenters within a stylized Galactic disk.</canvas>
-        <canvas class="research-waveform-overlay" id="gw-backgrounds-strain" aria-label="Forty-eight individual monochromatic components and their DWD confusion sum."></canvas>
+      <figure class="research-orbit-animation research-waveform-animation" aria-label="{% if lang == 'zh' %}银河系内的双白矮星信号相互叠加，形成混淆前景。{% else %}Galactic double white dwarf binaries form a confusion foreground.{% endif %}">
+        <canvas class="research-orbit-canvas" id="gw-backgrounds-source">{% if lang == 'zh' %}银河系内的双白矮星信号相互叠加，形成混淆前景。{% else %}Sixteen double white dwarf systems orbit around fixed barycenters within a stylized Galactic disk.{% endif %}</canvas>
+        <canvas class="research-waveform-overlay" id="gw-backgrounds-strain" aria-label="{% if lang == 'zh' %}各单频信号与叠加形成的双白矮星混淆前景。{% else %}Forty-eight individual monochromatic components and their DWD confusion sum.{% endif %}"></canvas>
         <div class="research-animation-labels" aria-hidden="true"><div>Confusion Foreground</div></div>
-        <p class="research-animation-error" hidden>Animation failed to load. Please reload the page.</p>
+        <p class="research-animation-error" hidden>{{ t.load_error }}</p>
       </figure>
     {% else %}
       <!-- Reserved for a future animation. Load its script from /js. -->
       <div class="research-animation-slot" data-research-animation="{{ include.id }}" aria-hidden="true"></div>
     {% endif %}
     </div>
+    {% if include.caption %}<p class="research-caption">{{ include.caption | escape }}</p>{% endif %}
   {% endunless %}
 
   <div class="research-description">{{ include.description | strip | markdownify }}</div>
   <details class="research-papers">
-    <summary>Related papers <span class="research-count">({{ research_card_count }})</span></summary>
-    <ul class="research-paper-list" aria-label="Papers on {{ include.title | escape }}">
+    <summary>{{ t.related }} <span class="research-count">({{ research_card_count }})</span></summary>
+    <ul class="research-paper-list" aria-label="{{ include.title | escape }} · {{ t.related }}">
       {{ research_card_items }}
     </ul>
   </details>

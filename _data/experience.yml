@@ -1,0 +1,29 @@
+education:
+  - logo: /images/logo2/cqu.png
+    en: {school: "Chongqing University", date: "Sep 2022 - Jun 2028", degree: "PhD in Physics"}
+    zh: {school: "重庆大学", date: "2022年9月 - 2028年6月", degree: "物理学博士"}
+    expected: true
+    advisors:
+      - {url: "https://inspirehep.net/authors/1456898", en: "Prof. Jin Li (李瑾)", zh: "李瑾教授"}
+  - logo: /images/logo2/cwnu.png
+    en: {school: "China West Normal University", date: "Sep 2018 - Jun 2022", degree: "BS in Physics"}
+    zh: {school: "西华师范大学", date: "2018年9月 - 2022年6月", degree: "物理学学士"}
+    advisors:
+      - {url: "https://inspirehep.net/authors/1647692", en: "Assoc. Prof. Di Wu (吴迪)", zh: "吴迪副教授"}
+      - {url: "https://inspirehep.net/authors/1275221", en: "Assoc. Prof. Guo-Ping Li (李国平)", zh: "李国平副教授"}
+
+experience:
+  - logo: /images/logo2/bnu.png
+    en: {school: "Beijing Normal University", date: "Feb 2024 - Apr 2024", degree: "Visiting Student"}
+    zh: {school: "北京师范大学", date: "2024年2月 - 2024年4月", degree: "访问学生"}
+    advisors:
+      - {url: "https://inspirehep.net/authors/1060083", en: "Prof. Zhoujian Cao (曹周键)", zh: "曹周键教授"}
+  - logo: /images/logo2/ucas.png
+    en: {school: "University of Chinese Academy of Sciences", date: "Sep 2020 - Sep 2021", degree: "Undergraduate Researcher"}
+    zh: {school: "中国科学院大学", date: "2020年9月 - 2021年9月", degree: "本科生科研实践"}
+    advisors:
+      - {url: "https://inspirehep.net/authors/1040919", en: "Assoc. Prof. Yong Tang (汤勇)", zh: "汤勇副教授"}
+    program:
+      url: "https://astro.ucas.ac.cn/index.php/cn/home/2016-03-17-03-00-27/314-2020-3"
+      en: College Student Innovation and Practice Program
+      zh: 大学生创新实践训练计划

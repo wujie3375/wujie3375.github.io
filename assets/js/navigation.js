@@ -26,6 +26,8 @@
   });
   nav.addEventListener('pointerleave', reset);
   nav.addEventListener('focusout', () => requestAnimationFrame(reset));
+  // 弹窗关闭时浏览器会把焦点交还给 CV；它不是当前页面。
+  document.querySelector('.cv-picker')?.addEventListener('close', () => mark(current));
   window.addEventListener('resize', align);
   window.addEventListener('pageshow', event => {
     if (event.persisted) align();

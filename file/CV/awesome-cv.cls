@@ -82,7 +82,13 @@
 \RequirePackage{parskip}
 % Needed to deal hyperlink
 \RequirePackage{mathptmx}
+\RequirePackage{tagpdf}
+\tagpdfsetup{activate,paratagging=false}
 \RequirePackage[hidelinks,unicode]{hyperref}
+% Keep the PDF reading order independent of visual columns.
+\newcommand{\cvtagbegin}[1]{\tagstructbegin{tag=#1}\tagmcbegin{tag=#1}}
+\newcommand{\cvtagend}{\tagmcend\tagstructend}
+\newcommand{\cvtag}[2]{\cvtagbegin{#1}#2\cvtagend}
 % =========================================================
 \RequirePackage[%
   backend=biber,
@@ -102,36 +108,12 @@
 % 1. 名称格式：名在前姓在后
 \DeclareNameAlias{default}{given-family}
 
-% 2. 特殊处理作者姓名
-\renewcommand*{\mkbibnamefamily}[1]{%
-  \ifdefstring{\namepartfamily}{Wu}{%
-    \ifboolexpr{
-      test {\ifdefstring{\namepartgiven}{Jie}} or 
-      test {\ifdefstring{\namepartgiven}{J.}}
-    }{%
-      \let\finalnamedelim\finalskip% 抑制姓后处理
-      \textbf{\underline{Jie Wu}}% 输出完整加粗下划线姓名
-    }{%
-      #1% 非目标Wu姓正常显示
-    }%
-  }{%
-    #1% 非Wu姓正常显示
-  }%
-}
-
-\renewcommand*{\mkbibnamegiven}[1]{%
-  \ifdefstring{\namepartfamily}{Wu}{%
-    \ifboolexpr{
-      test {\ifdefstring{\namepartgiven}{Jie}} or 
-      test {\ifdefstring{\namepartgiven}{J.}}
-    }{%
-      % 完全跳过名字处理
-    }{%
-      #1% 非目标Wu姓正常显示
-    }%
-  }{%
-    #1% 非Wu姓正常显示
-  }%
+% 2. 格式化完整姓名，避免单独清空 given name 后保留姓名间隔。
+\renewcommand*{\mkbibcompletenamegivenfamily}[1]{%
+  \ifboolexpr{
+    test {\ifdefstring{\namepartfamily}{Wu}} and
+    (test {\ifdefstring{\namepartgiven}{Jie}} or test {\ifdefstring{\namepartgiven}{J.}})
+  }{\textbf{\underline{#1}}}{#1}%
 }
 
 % 3. 标题格式：不加引号、不斜体
@@ -139,15 +121,17 @@
 
 % 4. 期刊名称格式：斜体；没有卷号、期号、页码或文章编号时，
 % 自动标记为已接收但尚未正式发表。
-\DeclareFieldFormat[article]{journaltitle}{%
+\DeclareFieldFormat[article]{journaltitle}{\textit{#1}}
+\DeclareFieldFormat[article]{year}{%
   \ifboolexpr{
-    test {\iffieldundef{volume}}
+    not test {\iffieldundef{journaltitle}}
+    and test {\iffieldundef{volume}}
     and test {\iffieldundef{number}}
     and test {\iffieldundef{pages}}
     and test {\iffieldundef{eid}}
   }
-         {\textit{#1}\addspace accepted}
-    {\textit{#1}}}
+    {\mkbibparens{accepted\addcomma\nobreakspace #1}}
+    {\mkbibparens{#1}}}
 
 % 5. 卷号格式：加粗
 \DeclareFieldFormat[article]{volume}{\textbf{#1}}
@@ -163,14 +147,14 @@
 \DeclareFieldFormat{eprint}{arXiv:#1}
 
 % Automatically label arXiv-only entries as under review. Entries with a
-% journal are marked as accepted by the journaltitle format above.
+% journal are marked as accepted by the year format above.
 \renewbibmacro*{doi+eprint+url}{%
   \iftoggle{bbx:doi}
     {\printfield{doi}}
     {}%
   \newunit\newblock
   \iftoggle{bbx:eprint}
-    {\usebibmacro{eprint}%
+    {\setunit{\addcomma\nobreakspace}\usebibmacro{eprint}%
      \ifboolexpr{
        test {\iffieldundef{journaltitle}}
        and not test {\iffieldundef{eprint}}
@@ -191,7 +175,8 @@
 \renewcommand{\finalnamedelim}{\addspace and\space} % 最后两位作者间加"and"
 
 % 11. 条目间距
-\setlength{\bibitemsep}{0.2\baselineskip}
+% Allow a crowded paper list to tighten before it flows onto the next page.
+\setlength{\bibitemsep}{4.6pt minus 2pt}
 
 \DeclareSortingTemplate{ymdnt}{%
   \sort{%
@@ -247,10 +232,10 @@
   }%
 }
 \renewcommand*{\bibfont}{%
-  \acvbibfont\color{black}\fontsize{9.5pt}{10.7pt}\selectfont
+  \acvbibfont\color{black}\fontsize{9.5pt}{\ifnum\value{cvpapers}>21 12pt\else 12.5pt\fi}\selectfont
 }
 \AtBeginBibliography{\color{black}}
-\definecolor{prdlinkblue}{RGB}{46,48,146}
+\definecolor{prdlinkblue}{RGB}{32,94,136}
 \DeclareFieldFormat[article]{title}{#1}
 \DeclareFieldFormat{doi/url-link}{%
   \ifhyperref
@@ -271,34 +256,6 @@
     {\textcolor{prdlinkblue}{arXiv\addcolon #1}}%
 }
 \DeclareFieldFormat{eprintclass}{}
-\renewcommand*{\mkbibnamefamily}[1]{%
-  \ifdefstring{\namepartfamily}{Wu}{%
-    \ifboolexpr{
-      test {\ifdefstring{\namepartgiven}{Jie}} or
-      test {\ifdefstring{\namepartgiven}{J.}}
-    }{%
-      \let\finalnamedelim\finalskip
-      \textbf{\underline{J.\ Wu}}%
-    }{%
-      #1%
-    }%
-  }{%
-    #1%
-  }%
-}
-\renewcommand*{\mkbibnamegiven}[1]{%
-  \ifdefstring{\namepartfamily}{Wu}{%
-    \ifboolexpr{
-      test {\ifdefstring{\namepartgiven}{Jie}} or
-      test {\ifdefstring{\namepartgiven}{J.}}
-    }{%
-    }{%
-      #1%
-    }%
-  }{%
-    #1%
-  }%
-}
 
 % ===== 自定义结束 =====
 % =========================================================
@@ -342,9 +299,11 @@
 % Gray-scale colors
 \definecolor{white}{HTML}{FFFFFF}
 \definecolor{black}{HTML}{000000}
-\definecolor{darkgray}{HTML}{333333}
-\definecolor{gray}{HTML}{5D5D5D}
-\definecolor{lightgray}{HTML}{999999}
+\definecolor{darkgray}{HTML}{30343B}
+\definecolor{gray}{HTML}{596674}
+\definecolor{lightgray}{HTML}{646F7B}
+\definecolor{sectionink}{HTML}{146DA8}
+\definecolor{sectionrule}{HTML}{A7BFD0}
 % Basic colors
 \definecolor{green}{HTML}{C2E15F}
 \definecolor{orange}{HTML}{FDA333}
@@ -352,7 +311,7 @@
 \definecolor{red}{HTML}{FB4485}
 \definecolor{blue}{HTML}{6CE0F1}
 % Text colors
-\definecolor{darktext}{HTML}{414141}
+\definecolor{darktext}{HTML}{222831}
 \colorlet{text}{darkgray}
 \colorlet{graytext}{gray}
 \colorlet{lighttext}{lightgray}
@@ -409,23 +368,26 @@
 % Configure styles for each CV elements
 % For fundamental structures
 \newcommand*{\headerfirstnamestyle}[1]{{\fontsize{48pt}{1em}\headerfontlight\color{graytext} #1}}
-\newcommand*{\headerlastnamestyle}[1]{{\fontsize{40pt}{1.1em}\headerfont\bfseries\color{text} #1}}
-\newcommand*{\headerpositionstyle}[1]{{\fontsize{9pt}{1.1em}\bodyfont\scshape\color{awesome} #1}}
-\newcommand*{\headeraddressstyle}[1]{{\fontsize{9pt}{1.1em}\headerfont\itshape\color{lighttext} #1}}
+\newcommand*{\headerlastnamestyle}[1]{{\fontsize{36pt}{1.1em}\headerfont\bfseries\color{darktext} #1}}
+\newcommand*{\headerpositionstyle}[1]{{\fontsize{11pt}{1.1em}\bodyfont\color{awesome} #1}}
+\newcommand*{\headeraddressstyle}[1]{{\fontsize{9.5pt}{1.1em}\bodyfont\color{graytext} #1}}
 \newcommand*{\headerbirthdatestyle}[1]{{\fontsize{9pt}{1em}\headerfontlight\upshape\color{graytext} #1}}
 \newcommand*{\headersocialstyle}[1]{{\fontsize{8.5pt}{1em}\headerfont\color{text} #1}}
 \newcommand*{\headerquotestyle}[1]{{\fontsize{9pt}{1em}\bodyfont\itshape\color{darktext} #1}}
-\newcommand*{\footerstyle}[1]{{\fontsize{8pt}{1em}\footerfont\scshape\color{lighttext} #1}}
-\newcommand*{\sectionstyle}[1]{{\fontsize{16pt}{1em}\bodyfont\bfseries\color{text}\@sectioncolor #1}}
-\newcommand*{\subsectionstyle}[1]{{\fontsize{12pt}{1em}\bodyfont\scshape\textcolor{text}{#1}}}
-\newcommand*{\paragraphstyle}{\fontsize{9pt}{1em}\bodyfontlight\upshape\color{text}}
+\newcommand*{\footerstyle}[1]{{\fontsize{8.5pt}{1em}\footerfont\color{lighttext} #1}}
+\newcommand*{\sectionstyle}[1]{{\fontsize{16pt}{1em}\bodyfont\bfseries\color{sectionink}\@sectioncolor #1}}
+\newcommand*{\subsectionstyle}[1]{{\fontsize{12pt}{1em}\bodyfont\bfseries\color{awesome} #1}}
+\newcommand*{\paragraphstyle}{\fontsize{10pt}{13pt}\bodyfont\upshape\color{text}}
 
 % For elements of entry
-\newcommand*{\entrytitlestyle}[1]{{\fontsize{10pt}{1em}\bodyfont\bfseries\color{darktext} #1}}
-\newcommand*{\entrypositionstyle}[1]{{\fontsize{10pt}{1em}\bodyfont\scshape\color{graytext} #1}}
-\newcommand*{\entrydatestyle}[1]{{\fontsize{8pt}{1em}\bodyfontlight\slshape\color{graytext} #1}}
-\newcommand*{\entrylocationstyle}[1]{{\fontsize{9pt}{1em}\bodyfontlight\slshape\color{awesome} #1}}
-\newcommand*{\descriptionstyle}[1]{{\fontsize{10pt}{1em}\bodyfontlight\upshape\color{text} #1}}
+\newcommand*{\entrytitlestyle}[1]{{\fontsize{10.5pt}{1em}\bodyfont\bfseries\color{darktext} #1}}
+\newcommand*{\entrypositionstyle}[1]{{\fontsize{10pt}{1em}\bodyfont\itshape\color{graytext} #1}}
+\newcommand*{\entrydatestyle}[1]{{\fontsize{9pt}{1em}\bodyfont\color{graytext} #1}}
+\newcommand*{\entrylocationstyle}[1]{{\fontsize{9pt}{1em}\bodyfont\color{text} #1}}
+\newcommand*{\projecttitlestyle}[1]{{\fontsize{10pt}{1em}\bodyfont\bfseries\color{darktext} #1}}
+\newcommand*{\projectrolestyle}[1]{{\fontsize{9pt}{1em}\bodyfont\color{awesome} #1}}
+\newcommand*{\grantstyle}[1]{{\fontsize{9pt}{1em}\bodyfont\color{graytext} #1}}
+\newcommand*{\descriptionstyle}[1]{{\fontsize{10pt}{12pt}\bodyfont\color{text} #1}}
 
 % For elements of subentry
 \newcommand*{\subentrytitlestyle}[1]{{\fontsize{8pt}{1em}\bodyfont\mdseries\color{graytext} #1}}
@@ -435,14 +397,14 @@
 \newcommand*{\subdescriptionstyle}[1]{{\fontsize{8pt}{1em}\bodyfontlight\upshape\color{text} #1}}
 
 % For elements of honor
-\newcommand*{\honortitlestyle}[1]{{\fontsize{9pt}{1em}\bodyfont\color{graytext} #1}}
-\newcommand*{\honorpositionstyle}[1]{{\fontsize{9pt}{1em}\bodyfont\bfseries\color{darktext} #1}}
+\newcommand*{\honortitlestyle}[1]{{\fontsize{9.5pt}{1em}\bodyfont\color{graytext} #1}}
+\newcommand*{\honorpositionstyle}[1]{{\fontsize{9.5pt}{1em}\bodyfont\bfseries\color{darktext} #1}}
 \newcommand*{\honordatestyle}[1]{{\fontsize{9pt}{1em}\bodyfont\color{graytext} #1}}
 \newcommand*{\honorlocationstyle}[1]{{\fontsize{9pt}{1em}\bodyfontlight\slshape\color{awesome} #1}}
 
 % For elements of skill
 \newcommand*{\skilltypestyle}[1]{{\fontsize{10pt}{1em}\bodyfont\bfseries\color{darktext} #1}}
-\newcommand*{\skillsetstyle}[1]{{\fontsize{9pt}{1em}\bodyfontlight\color{text} #1}}
+\newcommand*{\skillsetstyle}[1]{{\fontsize{9.5pt}{1em}\bodyfont\color{text} #1}}
 
 % For elements of the cover letter
 \newcommand*{\lettersectionstyle}[1]{{\fontsize{14pt}{1em}\bodyfont\bfseries\color{text}\@sectioncolor #1}}
@@ -613,8 +575,8 @@
 %% Define helper macros a user can change easily
 % Header
 \newcommand{\acvHeaderNameDelim}{\space}
-\newcommand{\acvHeaderAfterNameSkip}{.4mm}
-\newcommand{\acvHeaderAfterPositionSkip}{.4mm}
+\newcommand{\acvHeaderAfterNameSkip}{1.3mm}
+\newcommand{\acvHeaderAfterPositionSkip}{.9mm}
 \newcommand{\acvHeaderAfterAddressSkip}{-.5mm}
 \newcommand{\acvHeaderIconSep}{\space}
 \newcommand{\acvHeaderSocialSep}{\quad\textbar\quad}
@@ -656,12 +618,13 @@
       \ifthenelse{\equal{\@photoedge}{edge}}%
         {\def\@photoborder{darkgray}}%
         {\def\@photoborder{none}}%
+      \tagstructbegin{tag=Figure,alttext={Portrait of Jie Wu}}\tagmcbegin{tag=Figure}%
       \begin{tikzpicture}%
         \node[\@photoshape, draw=\@photoborder, line width=0.3mm, inner sep=\photodim, fill overzoom image=\@photo] (photo) {};
         \ifthenelse{\isundefined{\@birthdate}}{}{%
           \node[below=2pt] at (photo.south) {\headerbirthdatestyle{\@birthdate}};
         }%
-      \end{tikzpicture}
+      \end{tikzpicture}\cvtagend
     }%
   }
   \newlength{\headertextwidth}
@@ -673,15 +636,15 @@
     \setlength{\headertextwidth}{0.76\textwidth}
     \setlength{\headerphotowidth}{0.24\textwidth}
   }%
-  \begin{minipage}[c]{\headerphotowidth}%
-    \ifthenelse{\equal{\@photoalign}{left}}{\raggedright\drawphoto}{}
-  \end{minipage}
+  \ifthenelse{\equal{\@photoalign}{left}}{%
+    \begin{minipage}[c]{\headerphotowidth}\raggedright\drawphoto\end{minipage}%
+  }{}%
   \begin{minipage}[c]{\headertextwidth}
     \ifthenelse{\equal{#1}{L}}{\raggedright}{\ifthenelse{\equal{#1}{R}}{\raggedleft}{\centering}}
-    \headerfirstnamestyle{\@firstname}\headerlastnamestyle{{}\acvHeaderNameDelim\@lastname}%
+    \cvtag{H1}{\headerfirstnamestyle{\@firstname}\headerlastnamestyle{{}\acvHeaderNameDelim\@lastname}}%
     \\[\acvHeaderAfterNameSkip]%
-    \ifthenelse{\isundefined{\@position}}{}{\headerpositionstyle{\@position\\[\acvHeaderAfterPositionSkip]}}%
-    \ifthenelse{\isundefined{\@address}}{}{\headeraddressstyle{\@address\\[\acvHeaderAfterAddressSkip]}}%
+    \ifthenelse{\isundefined{\@position}}{}{\headerpositionstyle{\cvtag{P}{\@position}\\[\acvHeaderAfterPositionSkip]}}%
+    \ifthenelse{\isundefined{\@address}}{}{\headeraddressstyle{\cvtag{P}{\@address}\\[\acvHeaderAfterAddressSkip]}}%
     \headersocialstyle{%
       \newbool{isstart}%
       \setbool{isstart}{true}%
@@ -768,15 +731,15 @@
     }%
       \ifthenelse{\isundefined{\@extrainfo}}%
         {}%
-       {\headersocialstyle{\@extrainfo}}%
+       {\headersocialstyle{\cvtag{P}{\@extrainfo}}}%
     \\[\acvHeaderAfterSocialSkip]%
     \ifthenelse{\isundefined{\@quote}}%
       {}%
       {\headerquotestyle{\@quote\\}\vspace{\acvHeaderAfterQuoteSkip}}%
   \end{minipage}%
-  \begin{minipage}[c]{\headerphotowidth}%
-    \ifthenelse{\equal{\@photoalign}{right}}{\raggedleft\drawphoto}{}
-  \end{minipage}
+  \ifthenelse{\equal{\@photoalign}{right}}{%
+    \begin{minipage}[c]{\headerphotowidth}\raggedleft\drawphoto\end{minipage}%
+  }{}%
 }
 
 % Define a footer for CV
@@ -792,9 +755,10 @@
 % Usage: \cvsection{<section-title>}
 \newcommand{\cvsection}[1]{%
   \vspace{\acvSectionTopSkip}
-  \sectionstyle{#1}
-  \phantomsection
-  \color{gray}\vhrulefill{0.9pt}
+  \phantomsection\addcontentsline{toc}{section}{#1}%
+  \cvtag{H2}{\sectionstyle{#1}}\hspace{.8em}%
+  {\color{sectionrule}\leaders\hrule height 5.3pt depth -4.75pt\hfill\kern0pt}%
+  \par\nobreak
 }
 
 % Define a subsection for CV
@@ -802,17 +766,17 @@
 \newcommand{\cvsubsection}[1]{%
   \vspace{\acvSectionContentTopSkip}
   \vspace{-3mm}
-  \subsectionstyle{#1}
-  \phantomsection
+  \phantomsection\addcontentsline{toc}{subsection}{#1}%
+  \cvtag{H3}{\subsectionstyle{#1}}\par\nobreak
 }
 
 % Define a paragraph for CV
 \newenvironment{cvparagraph}{%
   \vspace{\acvSectionContentTopSkip}
   \vspace{-3mm}
-  \paragraphstyle
+  \paragraphstyle\cvtagbegin{P}%
 }{%
-  \par
+  \cvtagend\par
   \vspace{2mm}
 }
 
@@ -826,16 +790,17 @@
 % Define an entry of cv information
 % Usage: \cventry{<position>}{<title>}{<location>}{<date>}{<description>}
 \newcommand*{\cventry}[5]{%
-  \vspace{-2.0mm}
+  \vspace{-1.2mm}
   \setlength\tabcolsep{0pt}
   \setlength{\extrarowheight}{0pt}
+  \cvtagbegin{P}%
   \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} L{\textwidth - 4.5cm} R{4.5cm}}
     \ifempty{#2#3}
       {\entrypositionstyle{#1} & \entrydatestyle{#4} \\}
       {\entrytitlestyle{#2} & \entrylocationstyle{#3} \\
       \entrypositionstyle{#1} & \entrydatestyle{#4} \\}
     \multicolumn{2}{L{\textwidth}}{\descriptionstyle{#5}}
-  \end{tabular*}%
+  \end{tabular*}\cvtagend%
 }
 
 % Define an environment for cvsubentry
@@ -862,50 +827,31 @@
   \end{tabular*}
 }
 
-% Define an environment for cvhonor
+% Keep each date aligned with the first line of its award.
 \newenvironment{cvhonors}{%
-  \vspace{\acvSectionContentTopSkip}
-  \vspace{-2mm}
-  \begin{center}
-    \setlength\tabcolsep{0pt}
-    \setlength{\extrarowheight}{0pt}
-    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} C{2.cm} L{\textwidth - 2.0cm} R{2.5cm}}
-}{%
-    \end{tabular*}
-  \end{center}
-}
-% Define a line of cv information(honor, award or something else)
-% Usage: \cvhonor{<position>}{<title>}{<location>}{<date>}
-% \newcommand*{\cvhonor}[4]{%
-%   \honordatestyle{#4} & \honorpositionstyle{#1}, \honortitlestyle{#2} & \honorlocationstyle{#3} \\
-% }
+  \par\fontsize{9.5pt}{12pt}\bodyfont\raggedright\setlength{\parskip}{4pt}%
+}{\par\addvspace{5pt}}
 \newcommand*{\cvhonor}[4]{%
-  \honordatestyle{#4} & \honorpositionstyle{#1}, \honortitlestyle{#2}\\
+  \par\hangindent=2.1cm\noindent
+  \cvtag{P}{\makebox[2.1cm][l]{\honordatestyle{#4}}\honorpositionstyle{#1}, \honortitlestyle{#2}}\par
 }
 
 % Define an environment for cvskill
 \newenvironment{cvskills}{%
-  \vspace{\acvSectionContentTopSkip}
-  \vspace{-2.0mm}
-  \begin{center}
-    \setlength\tabcolsep{1ex}
-    \setlength{\extrarowheight}{0pt}
-    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} r L{\textwidth * \real{0.9}}}
-}{%
-    \end{tabular*}
-  \end{center}
-}
-% Define a line of cv information(skill)
-% Usage: \cvskill{<type>}{<skillset>}
+  \par\vspace{3pt}\setlength{\parskip}{4pt}%
+  \fontsize{9.5pt}{12pt}\bodyfont
+}{\par}
+% Wrap long descriptions under the text, not the label.
 \newcommand*{\cvskill}[2]{%
-	\skilltypestyle{#1} & \skillsetstyle{#2} \\
+  \par\hangindent=86pt\noindent
+  \cvtag{P}{\makebox[74pt][r]{\skilltypestyle{#1}}\hspace{12pt}\skillsetstyle{#2}}\par
 }
 
 % Define an environment for cvitems(for cventry)
 \newenvironment{cvitems}{%
   \vspace{-4.0mm}
   \begin{justify}
-  \begin{itemize}[leftmargin=2ex, nosep, noitemsep]
+  \begin{itemize}[leftmargin=2ex, nosep, itemsep=.7pt]
     \setlength{\parskip}{0pt}
     \renewcommand{\labelitemi}{\bullet}
 }{%

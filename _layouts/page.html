@@ -1,10 +1,8 @@
-<!-- Lastly modified by Hanlin CAI in 2023/04/26 -->
-<!-- It is not recommended to modify this code, unless you are a Pro-->
-
 <!doctype html>
-<html lang="en">
+<html lang="{% if page.lang == 'zh' %}zh-CN{% else %}en{% endif %}">
 
 <head>
+{% include language-head.html %}
 {% include head.html %}
 
 </head>
@@ -16,28 +14,17 @@
 
 {% include toc.html %}
 
-<script src="/assets/js/page-tools.js" defer></script>
-
-
-{% if page.image.feature %}<div class="image-wrap">
-  <img src="{{ site.url }}/images/{{ page.image.feature }}" alt="{{ page.title }} feature image" itemprop="primaryImageOfPage">
-</div><!-- /.image-wrap -->{% endif %}
-
+<script src="/assets/js/page-tools.js?v=2" defer></script>
 <div id="main" role="main"  itemprop="mainContentOfPage">
   <div class="article-author-top">
     {% include author-bio.html %}
   </div>
   <article itemscope itemtype="http://schema.org/CreativeWork">
-  {% comment %}
-    <div class="headline-wrap">
-      <h1 itemprop="headline">{{ page.title }}</h1>
-    </div><!--/ .headline-wrap -->
-  {% endcomment %}
     <div class="article-wrap" itemprop="text">
       {{ content }}
     </div><!-- /.article-wrap -->
   </article>
-</div><!-- /#index -->
+</div><!-- /#main -->
 
 <div class="footer-wrap">
   <footer>
@@ -45,7 +32,9 @@
   </footer>
 </div><!-- /.footer-wrap -->
 
+{% include cv-picker.html %}
 {% include scripts.html %}
+<script src="/assets/js/language.js" defer></script>
 
 </body>
 </html>

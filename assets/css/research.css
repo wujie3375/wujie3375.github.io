@@ -1,6 +1,6 @@
 /* Research-only styles. Themes always form one vertical column. */
 .research-page {
-  --research-accent: #286b93;
+  --research-accent: var(--accent);
   line-height: 1.65;
 }
 
@@ -11,7 +11,7 @@
 }
 
 .research-page .research-intro {
-  margin-bottom: 2.25rem;
+  margin-bottom: 1.65rem;
 }
 
 .research-page .research-intro h1 {
@@ -21,11 +21,13 @@
 .research-page .research-themes {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 2.35rem;
 }
 
 .research-page .research-theme {
   scroll-margin-top: 6rem;
+  background: color-mix(in srgb, var(--surface) 55%, var(--page-bg));
+  border-color: color-mix(in srgb, var(--card-line) 78%, transparent);
 }
 
 .research-page .research-theme-heading {
@@ -44,7 +46,7 @@
 }
 
 .research-page .research-count {
-  font-family: Arial, sans-serif;
+  font-family: var(--ui-font);
   font-size: 0.8rem;
   white-space: nowrap;
   opacity: 0.75;
@@ -59,34 +61,52 @@
   min-height: 180px;
   margin: 1.35rem 0;
   border: 1px dashed var(--card-line);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: rgba(128, 128, 128, 0.025);
 }
 
 .research-stage {
   position: relative;
   aspect-ratio: 4 / 3;
-  margin: 1.15rem 0;
+  margin: 1.1rem 0 .5rem;
+}
+.research-page .research-caption {
+  margin-bottom: .9rem;
+  color: var(--muted);
+  font: italic max(15px,.92rem)/1.5 'PT Serif', serif;
 }
 .research-page .research-orbit-animation {
   position: relative;
   aspect-ratio: 4 / 3;
   margin: 0;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: #0c1017;
   color: #e7edf5;
 }
+@media screen {
+  [data-theme="dark"] .research-caption { color: #a2b0c0; }
+  [data-theme="dark"] .research-orbit-animation::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgb(255 255 255 / 9%);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+}
 .research-viewer {
-  width: min(96vw, 122dvh);
+  width: min(98vw, 130dvh - 72px);
   max-width: none;
   max-height: none;
   margin: auto;
   padding: 0;
   border: none;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: #0c1017;
 }
+.research-viewer[open] { display: flex; flex-direction: column; }
+.research-viewer .research-orbit-animation { touch-action: pan-y pinch-zoom; }
 .research-viewer::backdrop { background: #060b14df; }
 html:has(.research-viewer[open]) { overflow: hidden; }
 .figure-toggle {
@@ -94,8 +114,8 @@ html:has(.research-viewer[open]) { overflow: hidden; }
   z-index: 1;
   top: 9px;
   right: 9px;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   padding: 0;
@@ -103,10 +123,10 @@ html:has(.research-viewer[open]) { overflow: hidden; }
   border: 1px solid #ffffff28;
   background: #101926a6;
   color: #e4edf5;
-  font: 25px/1 Arial, sans-serif;
+  font: 25px/1 var(--ui-font);
   cursor: pointer;
 }
-.figure-toggle:is(:hover,:focus-visible) { background: #28435f; color: white; }
+:is(.figure-toggle, .viewer-controls button):is(:hover,:focus-visible) { background: #28435f; color: white; }
 
 .research-page .research-orbit-canvas {
   position: absolute;
@@ -131,14 +151,9 @@ html:has(.research-viewer[open]) { overflow: hidden; }
   left: 18px;
   top: 16px;
   pointer-events: none;
-  font: 16px/1.6 Arial, sans-serif;
+  font: 16px/1.6 var(--ui-font);
   color: #c8c1b7;
   text-shadow: 0 1px 4px #000;
-}
-.research-page .research-animation-labels small {
-  display: block;
-  font-size: 10px;
-  color: #a19a91;
 }
 .research-page .research-animation-error {
   position: absolute;
@@ -167,15 +182,15 @@ html:has(.research-viewer[open]) { overflow: hidden; }
 .research-page .research-paper-meta {
   display: flex;
   margin-bottom: 0.4rem;
-  font-family: Arial, sans-serif;
+  font-family: var(--ui-font);
   align-items: baseline;
   flex-wrap: wrap;
   gap: 0.35rem 0.85rem;
-  font-size: 0.85rem;
+  font-size: max(14px, .85rem);
 }
 
 .research-page .research-paper-details {
-  font-size: 0.85rem;
+  font-size: max(14px, .85rem);
   line-height: 1.65;
 }
 
@@ -185,7 +200,7 @@ html:has(.research-viewer[open]) { overflow: hidden; }
   gap: .4em;
   padding: 0.7rem 0;
   color: var(--research-accent);
-  font-family: Arial, sans-serif;
+  font-family: var(--ui-font);
   font-size: 0.95rem;
   cursor: pointer;
   list-style: none;
@@ -217,7 +232,7 @@ html:has(.research-viewer[open]) { overflow: hidden; }
 .research-page .research-paper h3 {
   margin: 0 0 0.5rem;
   font-family: inherit;
-  font-size: 1.12rem;
+  font-size: 1.125rem;
   font-weight: 600;
   line-height: 1.5;
 }
@@ -227,10 +242,6 @@ html:has(.research-viewer[open]) { overflow: hidden; }
   color: var(--research-accent);
 }
 
-.research-page a:hover {
-  text-decoration: underline;
-}
-
 .research-page a:focus-visible {
   outline: 2px solid var(--research-accent);
   outline-offset: 3px;
@@ -238,14 +249,55 @@ html:has(.research-viewer[open]) { overflow: hidden; }
 
 @media (max-width: 600px) {
   .research-page .research-animation-labels { top: 12px; left: 10px; font-size: clamp(11px, 3.3vw, 15px); }
-  .figure-toggle { top: 3px; right: 3px; width: 36px; height: 36px; }
+  .figure-toggle { top: 3px; right: 3px; width: 44px; height: 44px; }
 
   .research-page .research-theme-heading h2 {
-    font-size: 1.35rem;
+    font-size: 1.4rem;
     flex-basis: 100%;
   }
 
   .research-page .research-animation-slot {
     min-height: 140px;
+  }
+}
+.viewer-controls {
+  order: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 4px;
+  font: 15px/1.4 var(--ui-font);
+  color: #c0ccdc;
+  font-variant-numeric: tabular-nums;
+}
+.viewer-controls button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #1b2736;
+  color: #e4edf5;
+  font: 28px/1 var(--ui-font);
+  cursor: pointer;
+}
+/* 横屏将控件移到右侧，给 4:3 动画留足高度。 */
+@media (min-aspect-ratio: 3/2) and (max-height: 600px) {
+  .research-viewer[open] { flex-direction: row; width: min(98vw, 130dvh + 60px); }
+  .research-viewer .research-orbit-animation { width: calc(100% - 60px); }
+  .viewer-controls { flex-direction: column; width: 60px; box-sizing: border-box; }
+  .research-viewer .figure-toggle { right: 8px; top: 6px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) {
+    .research-papers::details-content {
+      interpolate-size: allow-keywords;
+      height: 0;
+      overflow: clip;
+      opacity: 0;
+      transition: height .2s ease, opacity .2s, content-visibility .2s allow-discrete;
+    }
+    .research-papers[open]::details-content { height: auto; opacity: 1; }
   }
 }

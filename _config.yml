@@ -1,7 +1,4 @@
 title: Jie Wu
-# tagline: Here is personal website of Jie Wu. Powered by Jekyll, based on the Minimal Mistakes theme.
-# description: Two roads diverged in woods, I took the one less traveled by.
-#Comment out url when working locally to resolve base urls correctly
 url: https://wujie3375.github.io
 
 # Owner/author information
@@ -9,44 +6,20 @@ owner:
   name: Jie Wu (吴洁)
   avatar: wujie25.jpg
   bio: |
-    PhD student
+    PhD student in Physics
     Chongqing University
-    
+
   location: Chongqing, China
   email: wujie3375@gmail.com
-  # twitter: x.com/wujie3375
   ORCID: 0000-0002-9672-8711
   inspirehep: https://inspirehep.net/authors/2685895?ui-citation-summary=true
   ads: https://ui.adsabs.harvard.edu/public-libraries/OwY1eASDRhuu3lnFB30nHA
   scholar: https://scholar.google.com/citations?hl=zh-CN&user=AkklhIoAAAAJ&view_op=list_works&sortby=pubdate
   web: https://webofscience.clarivate.cn/wos/author/record/HDL-7535-2022
   researchgate: https://www.researchgate.net/profile/Jie-Wu-168
-  # github: wujie3375
-  cv: https://wujie3375.github.io/file/CV/cv.pdf
-  # Social networking links are used in author-bio sidebar. Update and remove as you like.
-  
-  # github: wujie3375
-  # linkedin: hanlincai
-  # scholar: https://scholar.google.com/citations?hl=zh-CN&view_op=list_works&gmla=AOAOcb2ctigGF-IBRD0P23rmx1s64uttrVDjShN3xiF1Ke9Y3EbOy9icgpcKdptaoWgjikAUbjcoaTcoys6AtltTvX4&user=AkklhIoAAAAJ
-  # bilibili: 594030035
-  # researchgate: https://www.researchgate.net/profile/Jie-Wu-168
-  # zhihu: https://www.zhihu.com/people/chlire
-  # facebook: caihanlin2002
-  # instagram: lancecai2002
-  # lastfm:
-  # tumblr:
-  # For Google Authorship https://plus.google.com/authorship
-  # google_plus:
-
-# Analytics and webmaster tools stuff goes here
 # https://search.google.com/search-console/ownership
 google_verify: "SkiyuGpJOKT74vv5GmXLvYXXDkXy4v8VWPtbelYz3Hs"
 
-# https://ssl.bing.com/webmaster/configure/verify/ownership Option 2 content= goes here
-# bing_verify: ""
-
-# Links to include in top navigation
-# For external links add external: true
 links:
   - title: About
     url: /about
@@ -56,54 +29,21 @@ links:
     url: /publications
   - title: Honors
     url: /awards
-  # - title: Blogs
-  #   url: /blogs/blogs
   - title: CV
     url: /file/CV/cv.pdf
 
-# http://en.wikipedia.org/wiki/List_of_tz_database_time_zones
 timezone: Asia/Shanghai
 future: true
 highlighter: rouge
-# markdown: kramdown
-# markdown: redcarpet
-# pygments: true
-
-
-# https://github.com/mojombo/jekyll/wiki/Permalinks
-permalink:   /:categories/:title
-
+permalink: /:categories/:title
 
 kramdown:
   auto_ids: true
   footnote_nr: 1
   entity_output: as_char
   toc_levels: 1..6
-  enable_coderay: false
 
-  # coderay:
-  #   coderay_line_numbers:
-  #   coderay_line_numbers_start: 1
-  #   coderay_tab_width: 4
-  #   coderay_bold_every: 10
-  #   coderay_css: class
-
-
-
-include:
-  - ".htaccess"
-  - "_data"
 exclude:
-  - "lib"
-  - "config.rb"
-  - "Capfile"
-  - "config"
-  - "log"
-  - "Rakefile"
-  - "Rakefile.rb"
-  - "tmp"
-  - "minimal-mistakes.sublime-project"
-  - "minimal-mistakes.sublime-workspace"
   # 保留工程文件，但不把开发服务器、测试和文档发布到网页。
   - "js/agn-triple/scripts"
   - "js/agn-triple/tests"
@@ -124,5 +64,3 @@ exclude:
   - "file/CV/*.toc"
   - "file/CV/*.run.xml"
   - "**/desktop.ini"
-
-# Latest update in 2023/12/10 by Hanlin Cai.

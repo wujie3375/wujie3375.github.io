@@ -1,1 +1,1 @@
-import{a as n}from"./shared-chunk-NEWHTB3J.js";import"./shared-chunk-OG2NN4JL.js";var o=document.getElementById("moving-sources-canvas");n(o,({startAnimation:m})=>m(o),()=>import("./shared-main-VGDV2JJN.js"));
+import{a as n}from"./shared-chunk-NEWHTB3J.js";import"./shared-chunk-OG2NN4JL.js";var i=document.getElementById("moving-sources-canvas");n(i,async({startAnimation:t})=>(document.activeViewTransition&&await document.activeViewTransition.finished,t(i)),()=>import("./shared-main-FRUTLNAP.js"));

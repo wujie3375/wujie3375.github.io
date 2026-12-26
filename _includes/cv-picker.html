@@ -1,0 +1,58 @@
+{% assign cv_link = site.links | where: 'title', 'CV' | first %}
+<dialog class="cv-picker" aria-label="{{ t.cv }}" data-view="{{ t.cv }}" data-download="{{ t.download }}">
+  <a lang="en" href="{{ cv_link.url | relative_url }}" data-file="Jie-Wu-CV.pdf" rel="noopener">English</a>
+  <a lang="zh-CN" href="{{ '/file/CV/cv-zh.pdf' | relative_url }}" data-file="Jie-Wu-CV-zh.pdf" rel="noopener">中文</a>
+</dialog>
+<script>
+(() => {
+  const picker = document.querySelector('.cv-picker');
+  if (!picker.showModal) return;
+  const options = picker.querySelectorAll('a');
+  let trigger;
+  function positionPicker() {
+    if (!picker.open) return;
+    const box = trigger.getBoundingClientRect();
+    const { clientWidth: width, clientHeight: height } = document.documentElement;
+    if (box.bottom <= 0 || box.top >= height || !box.width) return picker.close();
+    const gap = 8;
+    const x = box.left + (box.width - picker.offsetWidth) / 2;
+    const below = height - box.bottom;
+    const above = below < picker.offsetHeight + 2 * gap && box.top > below;
+    const y = above ? box.top - picker.offsetHeight - gap : box.bottom + gap;
+    picker.style.setProperty('--cv-offset', above ? '4px' : '-4px');
+    picker.style.left = Math.max(gap, Math.min(x, width - picker.offsetWidth - gap)) + 'px';
+    picker.style.top = Math.max(gap, Math.min(y, height - picker.offsetHeight - gap)) + 'px';
+  }
+  window.addEventListener('resize', positionPicker);
+  window.addEventListener('scroll', positionPicker, { passive: true });
+  document.querySelectorAll('a[data-cv]').forEach(link => {
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const download = link.hasAttribute('download');
+      picker.setAttribute('aria-label', download ? picker.dataset.download : picker.dataset.view);
+      options.forEach(option => {
+        if (download) {
+          option.download = option.dataset.file;
+          option.removeAttribute('target');
+        } else {
+          option.removeAttribute('download');
+          option.target = '_blank';
+        }
+      });
+      trigger = link;
+      picker.showModal();
+      positionPicker();
+    });
+  });
+  picker.addEventListener('click', event => {
+    if (event.target.closest('a')) picker.close();
+    else if (event.target === picker) {
+      const box = picker.getBoundingClientRect();
+      if (event.clientX < box.left || event.clientX > box.right ||
+          event.clientY < box.top || event.clientY > box.bottom) picker.close();
+    }
+  });
+})();
+</script>

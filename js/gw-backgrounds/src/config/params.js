@@ -35,7 +35,7 @@ export const visual=Object.freeze({
   canvasWidth:960,canvasHeight:720,aspectRatio:4/3,renderScale:1,
   maxPixelRatio:1.75,maxRenderPixels:1280*960,backgroundColor:0x0b111b,exposure:0.92,
   cameraPosition,cameraHalfHeight,galaxyScreenY,
-  topSectionHeight:0.62,bottomSectionHeight:0.38,
+  topSectionHeight:0.62,
   galaxyViewMode:'edge-on',galaxyDiskHalfLength:7.85,galaxyDiskThickness:0.26,galaxyDiskShoulder:0.16,galaxyDiskOuterThickness:0.36,
   galaxyTextureWidth:1792,galaxyParallax:0.045,foregroundParallax:0.095,galaxyPushIn:0.02,
   galaxyDensityVariationStrength:0.74,galaxyDensityVariationScale:1.65,

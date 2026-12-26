@@ -1,54 +1,17 @@
-{% if include.timeline %}
-  {% assign timeline_date = include.date | split: ' (' %}
-  {% assign timeline_range = timeline_date.first | split: ' - ' %}
-  <div class="experience-timeline__date">
-    <span>{{ timeline_range.first | escape }}</span>
-    {% if timeline_range.size > 1 %}<span class="experience-timeline__date-divider" aria-hidden="true">|</span>{% endif %}
-    <span class="experience-timeline__date-end">{% if timeline_range.size > 1 %}{{ timeline_range.last | escape }}{% endif %}{% if timeline_date.size > 1 %} <small>({{ timeline_date.last | escape }}</small>{% endif %}</span>
-  </div>
-{% endif %}
+{% assign entry = include.item %}
+{% assign info = entry[lang] %}
+{% assign range = info.date | split: ' - ' %}
+<div class="experience-timeline__date">
+  <span>{{ range.first }}</span>
+  <span class="experience-timeline__date-divider" aria-hidden="true">|</span>
+  <span class="experience-timeline__date-end">{{ range.last }}{% if entry.expected %}{% if lang == 'zh' %}<small>（预计）</small>{% else %} <small>(expected)</small>{% endif %}{% endif %}</span>
+</div>
 <div class="experience-card">
-    <!-- 学校的 logo -->
-    <img class="experience-card__logo" src="{{ include.logo | relative_url }}" alt="{{ include.title }} logo">
-    
-    <!-- 文字内容 -->
-    <div class="experience-card__body">
-      <div class="experience-card__header">
-        <!-- 包裹标题的容器 -->
-          <span class="experience-card__title">
-            {{ include.title }}
-          </span>
-        {% unless include.timeline %}<span class="experience-card__date">{{ include.date }}</span>{% endunless %}
-      </div>
-      
-      <!-- Degree -->
-      {% if include.degree %}
-        <p class="experience-card__degree">{{ include.degree }}</p>
-      {% endif %}
-      
-      <!-- Fields (e.g., Advisor, Program) -->
-      {% if include.fields %}
-        {% assign field_entries = include.fields | split: ';' %}
-        {% for field_entry in field_entries %}
-          {% assign parts = field_entry | split: ':' %}
-          {% assign field_name = parts[0] | strip %}
-          {% assign field_content = parts[1] | strip %}
-          
-          <p>{{ field_name }}:
-            {% assign content_entries = field_content | split: ',' %}
-            {% for item in content_entries %}
-              {% assign link_parts = item | split: '|' %}
-              {% if link_parts.size == 2 %}
-                <a href="https://{{ link_parts[0] | strip }}" target="_blank" rel="noopener noreferrer">{{ link_parts[1] | strip }}</a>
-              {% else %}
-                {{ item | strip }}
-              {% endif %}
-              {% if forloop.last == false %}
-                and
-              {% endif %}
-            {% endfor %}
-          </p>
-        {% endfor %}
-      {% endif %}
-    </div>
+  <img class="experience-card__logo" src="{{ entry.logo | relative_url }}" alt="">
+  <div class="experience-card__body">
+    <div class="experience-card__header"><span class="experience-card__title">{{ info.school }}</span></div>
+    <p class="experience-card__degree">{{ info.degree }}</p>
+    <p>{% if lang == 'zh' %}导师：{% elsif entry.advisors.size > 1 %}Advisors: {% else %}Advisor: {% endif %}{% for advisor in entry.advisors %}{% unless forloop.first %}{% if lang == 'zh' %}、{% else %} and {% endif %}{% endunless %}<a class="advisor-name" href="{{ advisor.url }}" target="_blank" rel="noopener noreferrer">{{ advisor[lang] }}</a>{% endfor %}</p>
+    {% if entry.program %}<p>{% if lang == 'zh' %}项目：{% else %}Program: {% endif %}<a href="{{ entry.program.url }}" target="_blank" rel="noopener noreferrer">{{ entry.program[lang] }}</a></p>{% endif %}
+  </div>
 </div>
